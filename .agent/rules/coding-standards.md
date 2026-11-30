@@ -37,7 +37,7 @@ To maintain compatibility and prevent dependency version drift across microservi
 | **MapStruct** | `1.6.3` | DTO-to-Entity mapping with compile-time generation |
 | **Lombok** | `1.18.32` | Boilerplate reduction with `lombok-mapstruct-binding:0.2.0` |
 | **Springdoc OpenAPI** | `2.8.5` | Swagger UI documentation (`springdoc-openapi-starter-webmvc-ui`) |
-| **Frontend Framework** | Next.js 14+ / React 18+ | Next.js App Router (`app/`) with TypeScript & Tailwind CSS |
+| **Frontend Framework** | Next.js 14+ / React 18+ | Next.js App Router (`app/`) with TypeScript, Axios (`1.21.1`) & Tailwind CSS |
 
 ---
 
@@ -74,7 +74,8 @@ To maintain compatibility and prevent dependency version drift across microservi
 * **Front-End Architecture & Retail UI Skill:** Refer to [../skills/frontend-engineering/SKILL.md](../skills/frontend-engineering/SKILL.md) for the Modern Minimalist White & Brown e-commerce UI system (`#FFFFFF`/`#FAF8F5` surfaces, `#3E2723` espresso & `#8B5E3C` chestnut accents, 4-col gallery grid, English UI copy with VND currency), Gateway API contracts, and implementation examples.
 * **App Router Structure:** Strictly use the Next.js `app/` directory convention.
 * **Server vs. Client Components:** Default to React Server Components (RSC) for data fetching. Mark components with `'use client'` only when state or browser event handlers are needed (pushing `'use client'` down to interactive leaf components).
-* **Caching & Revalidation:** Use Next.js incremental cache tags with `fetch(url, { next: { revalidate: 60, tags: [...] } })`.
+* **HTTP Client (Axios Only):** Use `axios` (`axios.request`) inside `frontend/src/services/apiClient.ts` with `validateStatus: () => true` and `convertApiResponse<T>()` for all Gateway API calls instead of `fetch`.
+* **Dynamic RSC Rendering:** Server Component routes fetching non-static Gateway data without `searchParams` should declare `export const dynamic = "force-dynamic";`.
 * **Indentation & Line Length (100 Characters):** Use 2 spaces indentation (`tabWidth: 2`, `endOfLine: "lf"`) for TypeScript, TSX, JSON, and YAML files. Frontend TypeScript/TSX lines must strictly stay within **100 characters** (`printWidth: 100` in `.prettierrc` and ESLint `max-len` rule).
 * **Tailwind `className` Formatting:** Keep Tailwind classes directly inline inside `className="..."` (or template literal `` className={`...`} `` for conditional classes) on the JSX tag so IDE Tailwind CSS popups work natively; do not wrap them in helper functions (`joinClassNames`, `cn`) or external constants. Break long `className` values cleanly across lines with Enter so every line stays `<= 100` characters.
 * **Strict Type Safety:** Avoid `any`. Define dedicated interfaces or types for all API responses and component props.
@@ -86,7 +87,7 @@ To maintain compatibility and prevent dependency version drift across microservi
 * **Strict Route File Convention (page.tsx):** Route endpoints must strictly be named `page.tsx` (e.g., `src/app/login/page.tsx`). Do not use `index.page.ts`, `index.tsx`, or custom file extensions.
 * **Descriptive File Naming (PascalCase & camelCase Only — No kebab-case):** All React component files must use descriptive **PascalCase** matching their component name (e.g., `LoginForm.tsx`, `ProductCard.tsx`). All non-component TypeScript modules (config, services, utils, hooks, types) must use **camelCase** (e.g., `envConfig.ts`, `authService.ts`, `formatters.ts`). Strictly prohibit `kebab-case` code filenames and generic `index.tsx` or `index.ts` files.
 * **Component Colocation via Private Folders (_components):** Components used only on a specific route must be colocated inside `src/app/<route>/_components/<ComponentName>.tsx`. Components shared across multiple routes belong in `src/components/` (e.g., `src/components/ProductCard.tsx`).
-* **Method & Action Prefixes:** Standard prefixes `create...`, `read...`, `search...`, `update...`, `delete...`, `convert...` (never `parse...` for frontend service or transformation helpers).
+* **Method & Action Prefixes:** Standard prefixes `create...`, `read...`, `search...`, `update...`, `delete...`, `convert...` (never `parse...` for frontend service or transformation helpers, and never `raw...` prefixes on local variables such as `rawTarget` or `rawData`).
 
 ---
 

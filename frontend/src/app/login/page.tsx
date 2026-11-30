@@ -14,7 +14,7 @@ interface LoginPageProps {
 }
 
 export default function LoginPage({ searchParams }: LoginPageProps) {
-  const redirectUrl = searchParams.redirect || "/";
+  const redirectUrl = searchParams.redirect;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5]">

@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createAuthLogin, storeAuthTokens } from "@/services/authService";
+import { createAuthLogin, storeAuthTokens, validateAdminProfile } from "@/services/authService";
 
 export interface LoginFormProps {
   redirectUrl?: string;
 }
 
-export const LoginForm = ({ redirectUrl = "/" }: LoginFormProps) => {
+export const LoginForm = ({ redirectUrl }: LoginFormProps) => {
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -42,7 +42,10 @@ export const LoginForm = ({ redirectUrl = "/" }: LoginFormProps) => {
 
       if (response.status === 200 && response.data) {
         storeAuthTokens(response.data);
-        const destination = redirectUrl.startsWith("/") ? redirectUrl : `/${redirectUrl}`;
+        const defaultPath = validateAdminProfile(response.data.user) ? "/dashboard" : "/";
+        const targetPath =
+          redirectUrl && redirectUrl.trim().length > 0 ? redirectUrl.trim() : defaultPath;
+        const destination = targetPath.startsWith("/") ? targetPath : `/${targetPath}`;
         router.push(destination);
         router.refresh();
       } else {

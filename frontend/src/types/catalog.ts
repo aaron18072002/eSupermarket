@@ -35,6 +35,13 @@ export interface ProductGroupResponse {
   updatedAt: string;
 }
 
+export interface SupplierResponse {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ProductResponse {
   id: string;
   sku: string;

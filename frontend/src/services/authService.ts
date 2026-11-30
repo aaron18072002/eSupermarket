@@ -1,34 +1,19 @@
-import { readAppConfig } from "@/config/envConfig";
-import { convertApiResponse } from "@/services/apiClient";
+import { createGatewayResource } from "@/services/apiClient";
 import { ApiResponse, AuthResponse, LoginRequest, UserResponse } from "@/types/auth";
 
 /**
- * Sends login credentials to the API Gateway on port 8080 (/api/v1/auth/login).
+ * Sends login credentials to the API Gateway on port 8080 (/api/v1/auth/login) via Axios.
  * Pure functional approach returning the uniform ApiResponse<AuthResponse> directly.
  */
 export const createAuthLogin = async (
   payload: LoginRequest,
 ): Promise<ApiResponse<AuthResponse>> => {
-  const { apiGatewayUrl } = readAppConfig();
-  const endpoint = `${apiGatewayUrl}/api/v1/auth/login`;
-
-  try {
-    const httpResponse = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    return await convertApiResponse<AuthResponse>(httpResponse, "Authentication request");
-  } catch {
-    return {
-      status: 503,
-      message: "Unable to reach the server. Please check that the API Gateway is running.",
-      data: null,
-    };
-  }
+  return createGatewayResource<LoginRequest, AuthResponse>(
+    "/api/v1/auth/login",
+    payload,
+    undefined,
+    "Authentication request",
+  );
 };
 
 /**
@@ -83,4 +68,17 @@ export const deleteAuthTokens = (): void => {
   localStorage.removeItem("refreshToken");
   localStorage.removeItem("tokenType");
   localStorage.removeItem("userProfile");
+};
+
+/**
+ * Checks whether the stored user profile carries administrator privileges.
+ */
+export const validateAdminProfile = (profile: UserResponse | null): boolean => {
+  if (!profile || !Array.isArray(profile.roles)) {
+    return false;
+  }
+  return profile.roles.some((role) => {
+    const normalizedRole = role.toUpperCase();
+    return normalizedRole === "ROLE_ADMIN" || normalizedRole === "ADMIN";
+  });
 };

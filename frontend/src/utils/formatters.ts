@@ -24,3 +24,23 @@ export const formatPackageSpec = (
     : String(Number(cleanNumber.toFixed(2)));
   return `${formattedNumber} ${unitOfMeasure}`;
 };
+
+/**
+ * Formats ISO date-time strings into concise readable timestamps.
+ */
+export const formatDateTimeLabel = (isoDateTime: string | null | undefined): string => {
+  if (!isoDateTime) {
+    return "—";
+  }
+  const parsedDate = new Date(isoDateTime);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "—";
+  }
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(parsedDate);
+};

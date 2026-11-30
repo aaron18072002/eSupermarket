@@ -15,6 +15,7 @@ This directory stores the living architecture and end-to-end flow documentation 
 | Route / Feature | Flow Document | Frontend Entry | Backend Service & DB |
 | :--- | :--- | :--- | :--- |
 | **`/login`** (User Sign In) | [loginFlow.md](./flows/loginFlow.md) | `frontend\src\app\login\page.tsx` | `api-gateway` (`:8080`) → `user-service` (`:8082`) → `user_db` (`:5436`) |
+| **`/dashboard`** (Admin Dashboard) | [adminDashboardFlow.md](./flows/adminDashboardFlow.md) | `frontend\src\app\dashboard\page.tsx` | `api-gateway` (`:8080`) → `order-service` (`:8083`), `inventory-service` (`:8084`), `catalog-service` (`:8081`), `user-service` (`:8082`) |
 
 ---
 

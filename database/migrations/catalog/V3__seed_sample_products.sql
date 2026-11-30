@@ -523,52 +523,65 @@ ON CONFLICT (id) DO UPDATE SET
     attr_value = EXCLUDED.attr_value,
     updated_at = CURRENT_TIMESTAMP;
 
--- 4. SEED PRODUCT_IMAGES (High-Resolution Product Photography for Storefront & PDP Galleries)
+-- 4. SEED PRODUCT_IMAGES (High-Resolution Điện Máy Xanh Product Photography)
 INSERT INTO PRODUCT_IMAGES (product_id, image_url) VALUES
 -- Product 1: Tivi Samsung
-('d0000000-0000-0000-0000-000000000001', 'https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&q=80&w=800'),
-('d0000000-0000-0000-0000-000000000001', 'https://images.unsplash.com/photo-1577979749830-f1d742b96791?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000001', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1942/322686/smart-tivi-samsung-4k-55-inch-ua55du8000-1-638696219955356962.jpg'),
+('d0000000-0000-0000-0000-000000000001', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1942/322686/smart-tivi-samsung-4k-55-inch-ua55du8000-2-638696219968575567.jpg'),
 -- Product 2: Tivi Sony
-('d0000000-0000-0000-0000-000000000002', 'https://images.unsplash.com/photo-1509281373149-e957c6296406?auto=format&fit=crop&q=80&w=800'),
-('d0000000-0000-0000-0000-000000000002', 'https://images.unsplash.com/photo-1601944179066-29786cb9d32a?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000002', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1942/308367/google-tivi-sony-4k-65-inch-kd-65x77l-1-638685756071408615.jpg'),
+('d0000000-0000-0000-0000-000000000002', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1942/308367/google-tivi-sony-4k-65-inch-kd-65x77l-2-638685756080921683.jpg'),
 -- Product 3: Tivi LG OLED
-('d0000000-0000-0000-0000-000000000003', 'https://images.unsplash.com/photo-1461151304267-38535e780c79?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000003', 'https://cdn.tgdd.vn/Products/Images/1942/306576/smart-tivi-oled-lg-4k-55-inch-55c3psa-1.jpg'),
+('d0000000-0000-0000-0000-000000000003', 'https://cdn.tgdd.vn/Products/Images/1942/306576/smart-tivi-oled-lg-4k-55-inch-55c3psa-2.jpg'),
 -- Product 4: Soundbar Samsung
-('d0000000-0000-0000-0000-000000000004', 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000004', 'https://cdn.tgdd.vn/Products/Images/2162/304783/loa-thanh-samsung-hw-c450-xv-1.jpg'),
+('d0000000-0000-0000-0000-000000000004', 'https://cdn.tgdd.vn/Products/Images/2162/304783/loa-thanh-samsung-hw-c450-xv-2.jpg'),
 -- Product 5: Tủ lạnh Panasonic
-('d0000000-0000-0000-0000-000000000005', 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&q=80&w=800'),
-('d0000000-0000-0000-0000-000000000005', 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000005', 'https://cdn.tgdd.vn/Products/Images/1943/218842/panasonic-nr-bc360wkvn-2-1-org.jpg'),
+('d0000000-0000-0000-0000-000000000005', 'https://cdn.tgdd.vn/Products/Images/1943/218842/panasonic-nr-bc360wkvn-4-org.jpg'),
 -- Product 6: Tủ lạnh Samsung Side By Side
-('d0000000-0000-0000-0000-000000000006', 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000006', 'https://cdn.tgdd.vn/Products/Images/1943/201135/samsung-rs62r5001m9-sv-250724-085355-600x600.jpg'),
 -- Product 7: Tủ đông Sanaky
-('d0000000-0000-0000-0000-000000000007', 'https://images.unsplash.com/photo-1536353284924-9240ccfc426e?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000007', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/166/341823/tu-dong-sanaky-305-lit-vh-4099a2kd-1-638911276002925874.jpg'),
+('d0000000-0000-0000-0000-000000000007', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/166/341823/tu-dong-sanaky-305-lit-vh-4099a2kd-2-638911276009963059.jpg'),
 -- Product 8: Máy giặt LG
-('d0000000-0000-0000-0000-000000000008', 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&q=80&w=800'),
-('d0000000-0000-0000-0000-000000000008', 'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000008', 'https://cdn.tgdd.vn/Products/Images/1944/227125/may-giat-lg-fv1409s4w-1-2-org.jpg'),
+('d0000000-0000-0000-0000-000000000008', 'https://cdn.tgdd.vn/Products/Images/1944/227125/may-giat-lg-fv1409s4w-2-2-org.jpg'),
 -- Product 9: Máy giặt Toshiba
-('d0000000-0000-0000-0000-000000000009', 'https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000009', 'https://cdn.tgdd.vn/Products/Images/1944/74103/may-giat-toshiba-aw-f920lv-wb-1-16.jpg'),
+('d0000000-0000-0000-0000-000000000009', 'https://cdn.tgdd.vn/Products/Images/1944/74103/may-giat-toshiba-aw-f920lv-wb-2-9.jpg'),
 -- Product 10: Máy sấy Electrolux
-('d0000000-0000-0000-0000-000000000010', 'https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000010', 'https://cdn.tgdd.vn/Products/Images/2202/272144/may-say-thong-hoi-electrolux-85-kg-edv854j3wb-1.-1-600x600.jpg'),
+('d0000000-0000-0000-0000-000000000010', 'https://cdn.tgdd.vn/Products/Images/2202/272144/may-say-thong-hoi-electrolux-85-kg-edv854j3wb-2-3.jpg'),
 -- Product 11: Máy lạnh Daikin
-('d0000000-0000-0000-0000-000000000011', 'https://images.unsplash.com/photo-1614633837774-60477161b559?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000011', 'https://cdn.tgdd.vn/Products/Images/2002/303863/may-lanh-daikin-inverter-1-hp-atkf25xvmv1.jpg'),
+('d0000000-0000-0000-0000-000000000011', 'https://cdn.tgdd.vn/Products/Images/2002/303863/may-lanh-daikin-inverter-1-hp-atkf25xvmv2.jpg'),
 -- Product 12: Máy lạnh Panasonic
-('d0000000-0000-0000-0000-000000000012', 'https://images.unsplash.com/photo-1625961332771-3f40b0e2bdcf?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000012', 'https://cdn.tgdd.vn/Products/Images/2002/321383/panasonic-inverter-1-5-hp-cu-cs-pu12akh-81.jpg'),
+('d0000000-0000-0000-0000-000000000012', 'https://cdn.tgdd.vn/Products/Images/2002/321383/panasonic-inverter-1-5-hp-cu-cs-pu12akh-82.jpg'),
 -- Product 13: Nồi cơm điện Sunhouse
-('d0000000-0000-0000-0000-000000000013', 'https://images.unsplash.com/photo-1544233726-9f1d2b27be8b?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000013', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1922/368544/noi-com-dien-tu-sunhouse-18-lit-shd8909b-0-639180796669011786-600x600.jpg'),
+('d0000000-0000-0000-0000-000000000013', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1922/368544/noi-com-dien-tu-sunhouse-18-lit-shd8909b-02-639210867624579327.jpg'),
 -- Product 14: Nồi chiên không dầu Philips
-('d0000000-0000-0000-0000-000000000014', 'https://images.unsplash.com/photo-1585515320310-259814833e62?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000014', 'https://cdn.tgdd.vn/Products/Images/9418/231967/philips-hd9200-90-24-lit-1-1-org.jpg'),
+('d0000000-0000-0000-0000-000000000014', 'https://cdn.tgdd.vn/Products/Images/9418/231967/philips-hd9200-90-24-lit-2-org.jpg'),
 -- Product 15: Bếp từ Kangaroo
-('d0000000-0000-0000-0000-000000000015', 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000015', 'https://cdn.tgdd.vn/Products/Images/1982/148509/bep-tu-kangaroo-kg498n-0-org.jpg'),
+('d0000000-0000-0000-0000-000000000015', 'https://cdn.tgdd.vn/Products/Images/1982/148509/bep-tu-kangaroo-kg498n-1-1-org.jpg'),
 -- Product 16: Bình đun Philips
-('d0000000-0000-0000-0000-000000000016', 'https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000016', 'https://cdn.tgdd.vn/Products/Images/1989/65224/philips-hd9306-org-01.jpg'),
+('d0000000-0000-0000-0000-000000000016', 'https://cdn.tgdd.vn/Products/Images/1989/65224/philips-hd9306-org-02.jpg'),
 -- Product 17: Máy lọc nước Kangaroo
-('d0000000-0000-0000-0000-000000000017', 'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000017', 'https://cdn.tgdd.vn/Products/Images/3385/193282/kangaroo-kg10a3-1.jpg'),
+('d0000000-0000-0000-0000-000000000017', 'https://cdn.tgdd.vn/Products/Images/3385/193282/kangaroo-kg10a3-2.jpg'),
 -- Product 18: Quạt điều hòa Sunhouse
-('d0000000-0000-0000-0000-000000000018', 'https://images.unsplash.com/photo-1618941707936-7c980302b1f8?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000018', 'https://cdn.tgdd.vn/Products/Images/7498/199117/sunhouse-shd7727-kg-1-org.jpg'),
+('d0000000-0000-0000-0000-000000000018', 'https://cdn.tgdd.vn/Products/Images/7498/199117/sunhouse-shd7727-kg-2-org.jpg'),
 -- Product 19: iPhone 15 Pro
-('d0000000-0000-0000-0000-000000000019', 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&q=80&w=800'),
-('d0000000-0000-0000-0000-000000000019', 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&q=80&w=800'),
+('d0000000-0000-0000-0000-000000000019', 'https://cdn.tgdd.vn/Products/Images/42/299033/iphone-15-pro-titan-tu-nhien-1.jpg'),
+('d0000000-0000-0000-0000-000000000019', 'https://cdn.tgdd.vn/Products/Images/42/299033/iphone-15-pro-titan-tu-nhien-2.jpg'),
 -- Product 20: Laptop Asus Vivobook
-('d0000000-0000-0000-0000-000000000020', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&q=80&w=800'),
-('d0000000-0000-0000-0000-000000000020', 'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&q=80&w=800')
+('d0000000-0000-0000-0000-000000000020', 'https://cdn.tgdd.vn/Products/Images/44/312414/asus-vivobook-15-x1504za-i3-nj102w-hinh-2.jpg'),
+('d0000000-0000-0000-0000-000000000020', 'https://cdn.tgdd.vn/Products/Images/44/312414/asus-vivobook-15-x1504za-i3-nj102w-hinh-4.jpg')
 ON CONFLICT DO NOTHING;

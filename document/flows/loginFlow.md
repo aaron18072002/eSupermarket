@@ -61,8 +61,8 @@ Complete end-to-end request lifecycle for user authentication from the browser t
 flowchart TD
     Browser["1. Browser UI<br/>LoginForm submit"] --> FormCheck{"Email and pass<br/>valid format?"}
     FormCheck -- "No" --> ErrForm["Show inline<br/>error banner"]
-    FormCheck -- "Yes" --> FetchPost["2. authService<br/>POST /auth/login"]
-    FetchPost --> Gateway["3. API Gateway<br/>CORS and :8080"]
+    FormCheck -- "Yes" --> PostLogin["2. authService<br/>POST /auth/login"]
+    PostLogin --> Gateway["3. API Gateway<br/>CORS and :8080"]
     Gateway --> AuthFilter["RouterValidator<br/>Public auth path"]
     AuthFilter --> Eureka["4. Eureka :8761<br/>lb://user-service"]
     Eureka --> UserSvc["5. User Service<br/>AuthController"]
@@ -82,14 +82,14 @@ flowchart TD
 ## 2. 🔍 Deep Layer-by-Layer Execution Trace
 
 ### Stage 1: Browser & Next.js Frontend (`localhost:3000`)
-1. **Header Entry Point:** `frontend\src\components\StoreHeader.tsx` (lines 63–65) renders `"use client"` `frontend\src\components\HeaderAccountActions.tsx` (lines 9–55). On mount (`useEffect`, lines 13–19), it checks `readAuthToken()` and `readAuthUserProfile()`. When absent, it renders a `Sign In` link to `/login`.
-2. **Route & Form Component:** `frontend\src\app\login\page.tsx` (lines 16–69, Server Component) reads `searchParams.redirect || "/"` and renders `<LoginForm redirectUrl={redirectUrl} />`.
-3. **Client Validation:** In `frontend\src\app\login\_components\LoginForm.tsx` (lines 20–58), `handleSubmit(e)`:
+1. **Header Entry Point:** `frontend\src\components\StoreHeader.tsx` (lines 63–65) renders `"use client"` `frontend\src\components\HeaderAccountActions.tsx` (lines 14–71). On mount (`useEffect`, lines 18–24), it checks `readAuthToken()` and `readAuthUserProfile()`. When absent, it renders a `Sign In` link to `/login`; when signed in as `ROLE_ADMIN`, it renders a `Dashboard` link to `/dashboard`.
+2. **Route & Form Component:** `frontend\src\app\login\page.tsx` (lines 16–69, Server Component) passes `searchParams.redirect` to `<LoginForm redirectUrl={redirectUrl} />`.
+3. **Client Validation:** In `frontend\src\app\login\_components\LoginForm.tsx` (lines 20–60), `handleSubmit(e)`:
    - Prevents default browser form submission (`e.preventDefault()`) and clears `errorMessage`.
    - Checks non-empty `email.trim()` and `password.trim()` (lines 24–27).
    - Validates `email.trim()` against `/^[^\s@]+@[^\s@]+\.[^\s@]+$/` (lines 29–33).
    - Sets `isLoading = true` and calls `createAuthLogin({ email: email.trim(), password })` (lines 35–41).
-4. **Fail-Fast Env & HTTP Call:** `createAuthLogin` in `frontend\src\services\authService.ts` (lines 9–32) calls `readAppConfig()` in `frontend\src\config\envConfig.ts` (lines 23–30), which statically reads `process.env.NEXT_PUBLIC_API_GATEWAY_URL` (`http://localhost:8080` in `frontend\.env.local`, line 1) and throws immediately if missing. It then executes `fetch("http://localhost:8080/api/v1/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })`.
+4. **Fail-Fast Env & Axios HTTP Call:** `createAuthLogin` in `frontend\src\services\authService.ts` (lines 8–17) delegates to `createGatewayResource` in `frontend\src\services\apiClient.ts` (lines 76–127), which invokes `readAppConfig()` in `frontend\src\config\envConfig.ts` (lines 23–30). `readAppConfig()` statically reads `process.env.NEXT_PUBLIC_API_GATEWAY_URL` (`http://localhost:8080` in `frontend\.env.local`, line 1) and throws immediately if missing. `sendGatewayRequest` then executes `axios.request({ method: "POST", url: "http://localhost:8080/api/v1/auth/login", headers: { "Content-Type": "application/json" }, data: payload, validateStatus: () => true })`.
 5. **Browser Preflight (`OPTIONS`):** Because the request goes cross-origin from `:3000` to `:8080` with `Content-Type: application/json`, the browser sends an HTTP `OPTIONS` preflight before the `POST`.
 
 ### Stage 2: API Gateway (`:8080`) & Eureka (`:8761`)
@@ -115,11 +115,11 @@ Schema defined in `database\migrations\user\V1__init_user_schema.sql` (lines 5�
 3. **`refresh_tokens`:** Receives an `INSERT` row (`id`, unique `token`, `user_id` FK with `ON DELETE CASCADE`, `expiry_date`, `revoked`).
 
 ### Stage 5: Return Path, Conversion & Browser Session Storage
-1. **Envelope Conversion:** `createAuthLogin` passes the Fetch `Response` to `convertApiResponse<AuthResponse>(httpResponse, "Authentication request")` in `frontend\src\services\apiClient.ts` (lines 10–46), normalizing both JSON envelopes (`200`, `400`, `401`) and non-JSON gateway errors into `{ timestamp, status, message, data }`. Fetch/network errors return `{ status: 503, message, data: null }`.
-2. **Persistence & Redirect:** In `frontend\src\app\login\_components\LoginForm.tsx` (lines 43–50):
-   - When `response.status === 200 && response.data`, `storeAuthTokens(response.data)` (`authService.ts`, lines 37–45) writes four keys into browser `localStorage`: `"accessToken"`, `"refreshToken"`, `"tokenType"` (`"Bearer"`), and `"userProfile"` (`JSON.stringify(authData.user)`).
-   - Normalizes `destination = redirectUrl.startsWith("/") ? redirectUrl : "/${redirectUrl}"` and calls `router.push(destination)` + `router.refresh()`.
-   - When `frontend\src\components\HeaderAccountActions.tsx` (lines 13–44) mounts on the next page, it reads `"accessToken"` and `"userProfile"` and displays `{userProfile.fullName}` + `Sign Out`.
+1. **Envelope Conversion:** `sendGatewayRequest` passes the `AxiosResponse` to `convertApiResponse<AuthResponse>(httpResponse, "Authentication request")` in `frontend\src\services\apiClient.ts` (lines 11–58), normalizing both JSON envelopes (`200`, `400`, `401`) and non-JSON gateway errors into `{ timestamp, status, message, data }`. Network or connection errors caught by Axios return `{ status: 503, message, data: null }`.
+2. **Persistence & Redirect:** In `frontend\src\app\login\_components\LoginForm.tsx` (lines 43–52):
+   - When `response.status === 200 && response.data`, `storeAuthTokens(response.data)` (`authService.ts`, lines 22–30) writes four keys into browser `localStorage`: `"accessToken"`, `"refreshToken"`, `"tokenType"` (`"Bearer"`), and `"userProfile"` (`JSON.stringify(authData.user)`).
+   - If `redirectUrl` is omitted, `validateAdminProfile(response.data.user)` routes `ROLE_ADMIN` users to `"/dashboard"` and customers to `"/"`. Otherwise it resolves `destination = targetPath.startsWith("/") ? targetPath : "/${targetPath}"` and calls `router.push(destination)` + `router.refresh()`.
+   - When `frontend\src\components\HeaderAccountActions.tsx` (lines 18–60) mounts on the next page, it reads `"accessToken"` and `"userProfile"` and displays `{userProfile.fullName}`, an admin `Dashboard` button (if `ROLE_ADMIN`), and `Sign Out`.
 
 ---
 
@@ -148,10 +148,10 @@ Schema defined in `database\migrations\user\V1__init_user_schema.sql` (lines 5�
 | Layer | File Path & Lines | Key Symbols |
 | :--- | :--- | :--- |
 | **FE Route** | `frontend\src\app\login\page.tsx` (lines 16–69) | `LoginPage` |
-| **FE Form** | `frontend\src\app\login\_components\LoginForm.tsx` (lines 11–58) | `LoginForm`, `handleSubmit` |
-| **FE Header** | `frontend\src\components\HeaderAccountActions.tsx` (lines 9–55) | `HeaderAccountActions`, `handleLogout` |
-| **FE Service** | `frontend\src\services\authService.ts` (lines 9–86) | `createAuthLogin`, `storeAuthTokens`, `readAuthToken`, `readAuthUserProfile`, `deleteAuthTokens` |
-| **FE Client & Env** | `frontend\src\services\apiClient.ts` (lines 10–46), `frontend\src\config\envConfig.ts` (lines 9–30) | `convertApiResponse`, `readAppConfig` |
+| **FE Form** | `frontend\src\app\login\_components\LoginForm.tsx` (lines 11–61) | `LoginForm`, `handleSubmit` |
+| **FE Header** | `frontend\src\components\HeaderAccountActions.tsx` (lines 14–71) | `HeaderAccountActions`, `handleLogout` |
+| **FE Service** | `frontend\src\services\authService.ts` (lines 8–84) | `createAuthLogin`, `storeAuthTokens`, `readAuthToken`, `readAuthUserProfile`, `deleteAuthTokens`, `validateAdminProfile` |
+| **FE Client & Env** | `frontend\src\services\apiClient.ts` (lines 11–127), `frontend\src\config\envConfig.ts` (lines 9–30) | `convertApiResponse`, `createGatewayResource`, `sendGatewayRequest`, `readAppConfig` |
 | **Gateway** | `backend\api-gateway\src\main\resources\application.yaml` (lines 23–84), `backend\api-gateway\src\main\java\com\coding\api\gateway\filter\AuthenticationFilter.java` (lines 36–108), `backend\api-gateway\src\main\java\com\coding\api\gateway\validator\RouterValidator.java` (lines 14–50) | `globalcors`, `AuthenticationFilter.filter`, `RouterValidator.isSecured` |
 | **User Controller** | `backend\user-service\src\main\java\com\coding\controller\AuthController.java` (lines 42–53), `backend\user-service\src\main\java\com\coding\exception\GlobalExceptionHandler.java` (lines 17–78) | `login`, `handleInvalidCredentialsException`, `handleValidationExceptions` |
 | **User Logic & JWT** | `backend\user-service\src\main\java\com\coding\service\impl\AuthServiceImpl.java` (lines 68–138), `backend\user-service\src\main\java\com\coding\security\JwtUtil.java` (lines 33–71), `backend\user-service\src\main\java\com\coding\config\SecurityConfig.java` (lines 11–14) | `AuthServiceImpl.login`, `createRefreshToken`, `generateAccessToken`, `deriveSigningKey`, `passwordEncoder` |

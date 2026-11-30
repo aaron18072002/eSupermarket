@@ -5,38 +5,36 @@ import {
   CategoryResponse,
   ProductGroupResponse,
   ProductResponse,
+  SupplierResponse,
   TagResponse,
 } from "@/types/catalog";
 
 export const readProducts = async (): Promise<ApiResponse<ProductResponse[]>> => {
-  return readGatewayResource<ProductResponse[]>("/api/v1/products", ["products"], 60);
+  return readGatewayResource<ProductResponse[]>("/api/v1/products");
 };
 
 export const searchProducts = async (query: string): Promise<ApiResponse<ProductResponse[]>> => {
-  const encodedQuery = encodeURIComponent(query.trim());
-  return readGatewayResource<ProductResponse[]>(
-    `/api/v1/products/search?query=${encodedQuery}`,
-    ["products"],
-    0,
-  );
+  return readGatewayResource<ProductResponse[]>("/api/v1/products/search", undefined, {
+    query: query.trim(),
+  });
 };
 
 export const readCategories = async (): Promise<ApiResponse<CategoryResponse[]>> => {
-  return readGatewayResource<CategoryResponse[]>("/api/v1/categories", ["categories"], 60);
+  return readGatewayResource<CategoryResponse[]>("/api/v1/categories");
 };
 
 export const readBrands = async (): Promise<ApiResponse<BrandResponse[]>> => {
-  return readGatewayResource<BrandResponse[]>("/api/v1/brands", ["brands"], 60);
+  return readGatewayResource<BrandResponse[]>("/api/v1/brands");
 };
 
 export const readTags = async (): Promise<ApiResponse<TagResponse[]>> => {
-  return readGatewayResource<TagResponse[]>("/api/v1/tags", ["tags"], 60);
+  return readGatewayResource<TagResponse[]>("/api/v1/tags");
 };
 
 export const readProductGroups = async (): Promise<ApiResponse<ProductGroupResponse[]>> => {
-  return readGatewayResource<ProductGroupResponse[]>(
-    "/api/v1/product-groups",
-    ["product-groups"],
-    60,
-  );
+  return readGatewayResource<ProductGroupResponse[]>("/api/v1/product-groups");
+};
+
+export const readSuppliers = async (): Promise<ApiResponse<SupplierResponse[]>> => {
+  return readGatewayResource<SupplierResponse[]>("/api/v1/suppliers");
 };

@@ -81,34 +81,19 @@ The frontend API client must explicitly translate backend response statuses into
 
 ---
 
-## 4. ⚡ Next.js App Router Caching & Revalidation Tags
+## 4. ⚡ Axios Gateway Client Pattern
 
-Server Components (RSC) must leverage Next.js incremental cache tags with `fetch()`:
+All Server Components (RSC) and interactive Client Components share pure Axios helpers in `apiClient.ts`:
 
 ```typescript
-// Pattern for catalog data with 60-second ISR and cache tags
-export const readProducts = async (categorySlug?: string): Promise<Product[]> => {
-  const endpoint = categorySlug
-    ? `${getGatewayUrl()}/api/v1/products?category=${categorySlug}`
-    : `${getGatewayUrl()}/api/v1/products`;
+export const readProducts = async (): Promise<ApiResponse<Product[]>> => {
+  return readGatewayResource<Product[]>("/api/v1/products");
+};
 
-  const response = await fetch(endpoint, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    next: {
-      revalidate: 60,
-      tags: ["products", ...(categorySlug ? [`category-${categorySlug}`] : [])],
-    },
+export const searchProducts = async (query: string): Promise<ApiResponse<Product[]>> => {
+  return readGatewayResource<Product[]>("/api/v1/products/search", undefined, {
+    query: query.trim(),
   });
-
-  if (!response.ok) {
-    throw await convertApiError(response);
-  }
-
-  const envelope: ApiResponse<Product[]> = await response.json();
-  return envelope.data;
 };
 ```
 

@@ -99,16 +99,16 @@ The UI system follows a calm, editorial e-commerce aesthetic inspired by modern 
   - **Prohibited:** `kebab-case` code filenames (`env-config.ts`, `auth-service.ts`, `product-card.tsx`) and generic `index.tsx` or `index.ts` files.
 - **Server Components (RSC) by Default:** Data fetching happens on the server. Do not add `'use client'` to page components or data-fetching wrappers.
 - **Push `'use client'` Down:** Only interactive leaf components (account header actions, quick-view modals, variant selectors, forms) may declare `'use client'`.
-- **Incremental Cache Tags & ISR:** Catalog fetch requests must define explicit cache tags and revalidation timers:
+- **HTTP Client (Axios Only):** All API Gateway calls in `src/services/` use `axios` (`axios.request`) through `apiClient.ts` with `validateStatus: () => true` and `convertApiResponse<T>()` instead of `fetch`:
   ```typescript
-  const response = await fetch(`${apiGatewayUrl}/api/v1/products`, {
-    next: {
-      revalidate: 60,
-      tags: ["products", `category-${categoryId}`],
-    },
+  const httpResponse = await axios.request<unknown>({
+    method: "GET",
+    url: `${apiGatewayUrl}/api/v1/products`,
+    headers: { "Content-Type": "application/json" },
+    validateStatus: () => true,
   });
   ```
-- **On-Demand Cache Invalidation:** When user mutating actions occur (e.g., checkout, stock adjustment), trigger Next.js `revalidateTag("products")` or `revalidatePath(...)`.
+- **Dynamic Server Routes:** When a Server Component page (`page.tsx`) calls Gateway APIs without `searchParams`, declare `export const dynamic = "force-dynamic";`.
 
 ---
 
@@ -225,7 +225,7 @@ Before submitting frontend code, verify each item:
 - [ ] **Route Entry Points:** Route entry points are strictly named `page.tsx` (no `index.page.ts`).
 - [ ] **Descriptive File Names:** Components use **PascalCase** (`LoginForm.tsx`) and non-component TS modules use **camelCase** (`envConfig.ts`, `authService.ts`, `formatters.ts`); `kebab-case` code files and generic `index.tsx`/`index.ts` are prohibited.
 - [ ] **Route Colocation:** Single-use child components are colocated in `src/app/<route>/_components/` (or `src/app/_components/`).
-- [ ] **Caching:** Fetches include incremental cache tags (`next: { revalidate: 60, tags: [...] }`).
+- [ ] **HTTP Client (Axios):** Gateway calls use `axios` via `apiClient.ts` (`validateStatus: () => true`); zero direct `fetch` calls.
 - [ ] **TypeScript Cleanliness:** Zero `any` types; all interfaces explicitly defined.
 - [ ] **Action Prefixes:** Functions strictly prefixed with `create...`, `read...`, `search...`, `update...`, `delete...`, `convert...` (never `parse...`).
 - [ ] **Pure Functional (Zero Classes):** Strictly no classes in frontend code; pure functions, hooks, and interfaces only.
