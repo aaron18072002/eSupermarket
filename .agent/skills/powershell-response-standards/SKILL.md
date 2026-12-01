@@ -35,26 +35,28 @@ Whenever explaining a flow, lifecycle, query, or architecture, **always provide 
 
 ## 3. 🛡️ Zero-Failure Mermaid Sizing & Syntax Rules
 
-To prevent Mermaid parser crashes or wide Dagre layout explosion in PowerShell:
+To prevent `Diagram exceeds terminal width (X > Y cols)` fallbacks or horizontal layout blowups in `agy` CLI's ASCII/Unicode Mermaid renderer:
 
-### A. Strictly No Backward Edges (Cycles)
-* **FORBIDDEN:** Routing an arrow from a lower node back up to an earlier node (e.g. `Step8 --> Step3`).
-* **Why:** The Dagre layout engine calculates a wide bypass corridor around the entire diagram, instantly widening the diagram to 220+ columns and breaking PowerShell terminal display.
-* **Solution:** Terminate failure paths into **local leaf nodes** (e.g. `Err1["Error Alert"]` and `Err2["Error Alert"]`).
+### A. Inline Top-Down Chaining Only (No Standalone Node Block)
+* **FORBIDDEN:** Declaring a separate list of standalone `NodeId[...]` lines at the top before edges. ASCII grid mappers (`createMapping`) are order-dependent and can misclassify disconnected/pre-declared nodes into horizontal rows (`220–300+` cols).
+* **Solution:** Always define node labels **inline inside top-down edges** in strict parent-to-child order:
+  ```mermaid
+  flowchart TD
+    A[HomePage Server] -->|props| B[ProductGridSection]
+    B -->|props| C[ProductCard]
+  ```
 
-### B. Vertical Orientation & Single-Track Happy Path
-* Always use `flowchart TD` (top-down). Never use `LR` (left-to-right).
-* Keep the main success path aligned in a straight vertical column down the center.
-* Keep decision leaves minimal and immediate.
+### B. Pipe Edge Labels Only (`-->|label|`)
+* **FORBIDDEN:** Using quoted dash-arrow labels (`A -- "Yes" --> B`), which older ASCII Mermaid parsers fail to match—leaving nodes disconnected and laid out side-by-side horizontally.
+* **Solution:** Strictly use pipe syntax `A -->|Yes| B` (or plain `A --> B`) with short plain-text labels (`<= 12` chars, no quotes or punctuation).
 
-### C. Label Character Limits
-* Maximum **18–22 characters** per line inside node labels.
-* Use `<br/>` for line wraps instead of continuous long text.
-* Always wrap all labels in double quotes: `NodeId["Label text"]`.
+### C. Strictly No Backward Edges (Cycles) & Max 2 Columns
+* **FORBIDDEN:** Routing an arrow from a lower node back up to an earlier node (e.g. `Step8 --> Step3`), or fanning out 3+ parallel branches from one node.
+* **Solution:** Keep a vertical single-spine flow (`flowchart TD`) with at most 1 side branch (2 columns max) and `<= 6` nodes per diagram. Terminate error/side paths in local leaf nodes (`Err1[Error Alert]`). Split larger flows into 2 small stacked diagrams.
 
-### D. Zero Unescaped Angle Brackets
-* Strictly NEVER use raw `<...>` (e.g. `<AuthResponse>`, `<T>`, `<void>`) as Mermaid treats them as unclosed HTML tags and crashes.
-* Use parentheses instead: `(AuthResponse)` or plain text.
+### D. Short Single-Line Plain Labels (No `<br/>` or Special Punctuation)
+* Keep node labels under **18–20 characters** on a **single line** using only letters, digits, spaces, `-`, and `_` (e.g. `A[HomePage Server]`, `D{Valid Input}`).
+* **AVOID** `<br/>` tags, angle brackets `<...>`, parentheses `(...)`, colons `:`, commas `,`, slashes `/`, and quotes inside `[...]` or `{...}` in CLI Mermaid charts—ASCII parsers can fail to split HTML breaks or misread punctuation as shape tokens, inflating width or breaking rendering.
 
 ---
 

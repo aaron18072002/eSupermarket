@@ -16,14 +16,11 @@ Please strictly follow the workspace coding standards and architectural conventi
    - **Mandatory Visual Diagrams & Zero-Failure Chart Standards:** Always provide visual flowcharts or architecture diagrams based on project code whenever explaining concepts, debugging, or recommending technical solutions.
      - **Terminal-Safe Dual Visualization:** Because CLI terminals may not render graphical Mermaid blocks, always accompany explanations with a clean ASCII/Unicode box-drawing flowchart (`┌───┐`, `│`, `▼`, width < 60 cols) so the user can immediately see the visual flow model in PowerShell.
      - **Mermaid Terminal Width Limit (Diagram Width < 65 cols):**
-       - **Strictly No Backward Edges (Cycles):** NEVER route a lower node back up to an earlier node (e.g. `CheckStatus --> ShowError`). It causes Dagre to route wide outer bypass lanes, exploding diagram width (> 220 cols) and failing terminal inline display.
-       - **Local Terminal Leaf Nodes:** When decisions fail, terminate immediately into local leaf nodes (`Err1["Error Alert"]`, `Err2["Error Alert"]`).
-       - Use vertical orientation (`flowchart TD`).
-       - Enclose all node labels in double quotes: `NodeId["Label text"]`.
-       - NEVER use raw angle brackets `<...>` (e.g. `<AuthResponse>`, `<T>`); use parentheses `(AuthResponse)` instead.
+       - **Inline Top-Down Chaining Only:** Define node labels inline inside `flowchart TD` edges in strict parent-to-child order (`A[HomePage Server] -->|props| B[ProductCard]`). Never put a standalone node list at the top before edges.
+       - **Pipe Edge Labels Only (`-->|label|`):** Use `A -->|Yes| B` (<= 12 chars, plain words). Never use `-- "Yes" -->`, which breaks ASCII edge parsing and blows up width to 220–300+ cols.
+       - **Strictly No Backward Edges (Cycles) & Max 2 Columns:** Terminate failure paths into local leaf nodes (`Err1[Error Alert]`) and keep `<= 6` nodes per chart (max 2 columns; split complex flows into 2 small diagrams).
+       - **Short Single-Line Plain Labels (<= 20 chars):** Keep node labels on one line using letters, digits, spaces, `-`, and `_` only. Avoid `<br/>`, `<...>`, `(...)`, `:`, `,`, `/`, and quotes inside `[...]` / `{...}` for inline CLI Mermaid rendering.
        - Use simple alphanumeric node IDs (no hyphens, colons, or dots).
-       - Keep line lengths under 18–22 characters per line using `<br/>`.
-       - Keep edge labels short (`-- "Yes" -->`, `-- "No" -->`).
 9. **Flow Documentation Synchronization (`document/`):**
    - Refer to [.agent/skills/flow-documentation/SKILL.md](./.agent/skills/flow-documentation/SKILL.md).
    - Always use **relative Markdown links** inside repository `.md` files (never `file:///` or absolute drive paths) so docs stay portable across devices.

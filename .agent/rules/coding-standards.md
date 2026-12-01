@@ -138,17 +138,16 @@ When assisting or generating solutions within this repository, Antigravity must 
   1. **Strict PowerShell Terminal Width Limit (< 65 cols):**
      - Windows PowerShell terminal windows often run at 80–120 columns (or split panes). 
      - **Rendered graph width must strictly remain < 65 columns.**
-     - **STRICTLY NO BACKWARD EDGES / FEEDBACK LOOPS:** NEVER connect a lower node back up to an earlier node (e.g. `CheckStatus --> ShowError`). Backward routing forces Dagre to allocate wide bypass lanes around the diagram, instantly exploding diagram width beyond 220+ cols and triggering PowerShell terminal overflow.
-     - **Local Terminal Leaf Nodes:** When a decision fails, terminate immediately into local leaf nodes (e.g. `Err1["Error Alert"]` and `Err2["Error Alert"]`) instead of routing back to a shared node.
-     - **Short Arrow Labels:** Keep arrow edge labels minimal (e.g. `-- "Yes" -->`, `-- "No" -->`).
-  2. **Strictly Escape Node Labels:**
-     - ALWAYS wrap all node labels in double quotes: `NodeId["Label text"]`.
-     - NEVER use unescaped angle brackets `<...>` (e.g. generic types like `<AuthResponse>`, `<T>`, or `<void>`) as Mermaid treats them as invalid HTML tags and crashes the parser. Use parentheses `(AuthResponse)` or plain text.
+     - **INLINE TOP-DOWN CHAINING ONLY:** Define node labels inline inside `flowchart TD` edges in strict parent-to-child order (`A[Start] -->|next| B[End]`). Never place a standalone node declaration block at the top before edges, which causes ASCII root misclassification and horizontal row blowups.
+     - **PIPE EDGE LABELS ONLY (`-->|label|`):** Use concise pipe labels (`A -->|Yes| B`, `<= 12` chars). Never use `-- "Yes" -->`, which older ASCII Mermaid parsers fail to match.
+     - **STRICTLY NO BACKWARD EDGES & MAX 2 COLUMNS:** NEVER connect a lower node back up to an earlier node, and avoid 3+ parallel branches. Terminate failures into local leaf nodes (`Err1[Error Alert]`) and keep `<= 6` nodes per chart (split big flows into stacked diagrams).
+  2. **Short Single-Line Plain Labels (No `<br/>` or Special Punctuation):**
+     - Keep node text under **18–20 characters** on a single line using letters, digits, spaces, `-`, and `_` only (e.g., `Step1[HomePage Server]`).
+     - Avoid `<br/>`, angle brackets `<...>`, parentheses `(...)`, colons `:`, commas `,`, slashes `/`, and internal quotes in inline CLI Mermaid charts so ASCII renderers never mis-size boxes or misparse shape delimiters.
   3. **Safe Alphanumeric Node Identifiers:** Use plain alphanumeric identifiers (e.g., `Step1`, `ApiGateway`, `DbCheck`). Do not use dashes, dots, colons, or special characters in node IDs.
   4. **Strict Vertical Orientation (`flowchart TD`):**
      - Always use `flowchart TD` (top-down). Never use `LR` for multi-step flows.
      - Keep the primary happy path strictly aligned in a single vertical column.
-  5. **Ultra-Short Line Lengths with `<br/>`:** Keep node text under 18–22 characters per line, wrapping with `<br/>`.
-  6. **Dual Terminal-Safe Visual Flowchart (PowerShell Unicode Box Art):**
-     - Because CLI terminals and certain markdown viewers cannot render graphical Mermaid blocks into interactive graphics, **always provide a clean ASCII/Unicode box flowchart (`┌───┐`, `│`, `▼`, `►`)** alongside or as a primary visual model.
+  5. **Dual Terminal-Safe Visual Flowchart (PowerShell Unicode Box Art):**
+     - Because CLI terminals and certain markdown viewers may still fall back on complex layouts, **always provide a clean ASCII/Unicode box flowchart (`┌───┐`, `│`, `▼`, `►`)** alongside the Mermaid chart.
      - Keep box art width strictly under 60 columns to prevent wrapping on standard PowerShell console buffers.

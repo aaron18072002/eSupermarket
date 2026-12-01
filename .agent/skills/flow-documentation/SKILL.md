@@ -65,12 +65,11 @@ Include a clean box-drawing overview (`┌`, `─`, `┐`, `│`, `└`, `┘`, 
 
 ### 3. Mermaid End-to-End Flowchart (`flowchart TD`)
 Follow all rules from [powershell-response-standards](../powershell-response-standards/SKILL.md):
-- Vertical orientation (`flowchart TD`)
-- Rendered width `< 65` columns
-- **Strictly NO backward edges / cycles** (error branches terminate in local leaf nodes like `ErrAuth["401 Error"]`)
-- Wrap every label in double quotes (`NodeId["Label text"]`)
-- Wrap label lines with `<br/>` at `<= 18–22` characters
-- Never use raw angle brackets `<...>` (use parentheses `(AuthResponse)` instead)
+- Vertical orientation (`flowchart TD`) and rendered width `< 65` columns
+- Define node labels inline inside top-down edges (never a standalone node block at top)
+- Use pipe edge labels (`-->|Yes|`) instead of `-- "Yes" -->`
+- **Strictly NO backward edges / cycles** (error branches terminate in local leaf nodes like `ErrAuth[401 Error]`) and max 2 columns (`<= 6` nodes per chart)
+- Keep labels on a single line `<= 20` characters with plain text (avoid `<br/>`, `<...>`, `(...)`, `:`, `,`, `/`, and internal quotes)
 - Alphanumeric node IDs only (no hyphens, colons, or dots)
 
 ### 4. Deep Layer-by-Layer Trace
@@ -109,6 +108,6 @@ Before finishing any task that triggers this skill:
 - [ ] `document/flows/<feature>Flow.md` (and/or `document/schemas/<module>Schema.md`) reflects the exact current symbol names, ports, endpoints, and DB tables.
 - [ ] Source code references use plain-text paths with line ranges (no code hyperlinks); doc-to-doc links use relative paths (zero `file:///` or absolute drive paths).
 - [ ] Unicode box diagram width is strictly `< 60` columns.
-- [ ] Mermaid `flowchart TD` has zero backward edges, zero raw `<...>`, and lines `<= 22` chars (`erDiagram` used cleanly inside `document/schemas/*.md`).
+- [ ] Mermaid `flowchart TD` uses inline node chaining, pipe edge labels (`-->|label|`), zero backward edges, max 2 columns, and single-line plain labels `<= 20` chars (`erDiagram` used cleanly inside `document/schemas/*.md`).
 - [ ] `document/README.md` indexes the flow and schema files with relative links.
 - [ ] `document/FLOW.md` is updated if any backend module-to-module routing or OpenFeign call changed.
