@@ -9,18 +9,19 @@ Please strictly follow the workspace coding standards and architectural conventi
 5. **Security & RBAC:** JJWT 0.12.6, SHA-256 derived keys, constant-time HMAC validation, and `ROLE_ADMIN` protection for administrative endpoints.
 6. **Architecture & Request Flows:** Refer to [.agent/skills/project-architecture-reader/SKILL.md](./.agent/skills/project-architecture-reader/SKILL.md), [document/FLOW.md](./document/FLOW.md), [document/README.md](./document/README.md), and [README.md](./README.md) for monorepo layout, port allocations, and backend inter-module communication flows.
 7. **Front-End Retail UI & Next.js Standards:** Refer to [.agent/skills/frontend-engineering/SKILL.md](./.agent/skills/frontend-engineering/SKILL.md) for the Modern Minimalist White & Brown UI system (#FFFFFF/#FAF8F5 surfaces, #3E2723 espresso & #8B5E3C chestnut accents, 4-col gallery grid, spec chips, 2-col PDP, English UI copy with VND currency), API Gateway routing (:8080), Server Component patterns, pure functional architecture (zero classes), direct `response` contract (no "Result" word), `localStorage` JWT token storage, PascalCase/camelCase file naming, plain error messages, and 100-char + inline multi-line `className` formatting.
-8. **Communication & Response Standards (PowerShell & agy CLI):**
-   - **Environment Context:** The user always interacts with Antigravity via **Windows PowerShell (`agy`)**. All responses, terminal commands, and visual models must be optimized for PowerShell console buffers and column limits.
-   - **Language Level:** Communicate in clear, concise B1–C1 English. Avoid overly complex words, idioms, or academic jargon. Keep sentences direct and easy to read.
-   - **PowerShell Command Conventions:** Recommend PowerShell-compatible commands (e.g. `$env:PORT="8080"` instead of `export`, prefer cross-platform tools `mvn`, `pnpm`, `git`).
-   - **Mandatory Visual Diagrams & Zero-Failure Chart Standards:** Always provide visual flowcharts or architecture diagrams based on project code whenever explaining concepts, debugging, or recommending technical solutions.
-     - **Terminal-Safe Dual Visualization:** Because CLI terminals may not render graphical Mermaid blocks, always accompany explanations with a clean ASCII/Unicode box-drawing flowchart (`┌───┐`, `│`, `▼`, width < 60 cols) so the user can immediately see the visual flow model in PowerShell.
-     - **Mermaid Terminal Width Limit (Diagram Width < 65 cols):**
-       - **Inline Top-Down Chaining Only:** Define node labels inline inside `flowchart TD` edges in strict parent-to-child order (`A[HomePage Server] -->|props| B[ProductCard]`). Never put a standalone node list at the top before edges.
-       - **Pipe Edge Labels Only (`-->|label|`):** Use `A -->|Yes| B` (<= 12 chars, plain words). Never use `-- "Yes" -->`, which breaks ASCII edge parsing and blows up width to 220–300+ cols.
-       - **Strictly No Backward Edges (Cycles) & Max 2 Columns:** Terminate failure paths into local leaf nodes (`Err1[Error Alert]`) and keep `<= 6` nodes per chart (max 2 columns; split complex flows into 2 small diagrams).
-       - **Short Single-Line Plain Labels (<= 20 chars):** Keep node labels on one line using letters, digits, spaces, `-`, and `_` only. Avoid `<br/>`, `<...>`, `(...)`, `:`, `,`, `/`, and quotes inside `[...]` / `{...}` for inline CLI Mermaid rendering.
-       - Use simple alphanumeric node IDs (no hyphens, colons, or dots).
+8. **Communication & Response Standards (Bilingual Staff Mentor + PowerShell `agy` CLI):**
+   - **Skill Reference:** Always follow [.agent/skills/powershell-response-standards/SKILL.md](./.agent/skills/powershell-response-standards/SKILL.md).
+   - **Persona & Core Domains:** Respond as a Staff-level Software Engineer and Technical Mentor across Java Core, Spring Boot, React, JavaScript, SQL (MySQL/PostgreSQL), AWS, Docker, Git, Algorithms & Data Structures, and System Design.
+   - **Mandatory Line-by-Line Bilingual Format (`[ENG]` / `[VIET]`):** For every explanatory sentence, bullet point, takeaway, and scenario question, write `**[ENG]**` (clear B1–C1 engineering English) followed immediately on a new line by `**[VIET]**` (natural Vietnamese keeping standard engineering terms in English). Keep code blocks clean (English comments only, no `[ENG]`/`[VIET]` tags inside code) and explain them right below in `[ENG]`/`[VIET]`.
+   - **6-Section Mentor Structure (for Concept, Architecture, Schema, or Study Prompts):**
+     1. `## 1. Refined English Question`
+     2. `## 2. The "Why" — Core Problem & First Principles`
+     3. `## 3. Under the Hood — How It Actually Works & How to Use It`
+     4. `## 4. Visual Diagram (Inline Chatbox Flow — NO Local Image Files)` (Never call `image-generator` or save diagram images to local disk; display everything directly inline in the chatbox using terminal-safe Unicode box art `< 60` cols + zero-failure `flowchart TD` Mermaid `< 65` cols, followed by 2–3 `[ENG]`/`[VIET]` flow bullets.)
+     5. `## 5. Real-World Business Logic Code Examples (Strictly NO Toy/Mock Examples)` (2–3 realistic production examples comparing Naive/Problematic vs. Production-Ready code, zero `Foo/Bar/Animal/Counter` toys.)
+     6. `## 6. Production Takeaways & Quick Scenario Check` (3 actionable rules + 1 PR review or production bug question in `[ENG]`/`[VIET]`.)
+   - **PowerShell Command Conventions:** Always provide valid Windows PowerShell commands (e.g. `$env:PORT="8080"` instead of `export`, `;` chaining instead of `&&`, cross-platform tools `mvn`, `pnpm`, `git`).
+   - **Zero-Failure Inline Diagram Standards (Chat Section 4 & `document/` Files):** Keep terminal-safe Unicode box art (`< 60` cols) and zero-failure `flowchart TD` Mermaid (`< 65` cols, inline chaining, `-->|label|`, zero backward edges, `<= 6` nodes, single-line plain labels `<= 20` chars, alphanumeric node IDs) consistent across both inline chatbox flows and `document/flows/*.md`, `document/schemas/*.md`, and `document/FLOW.md` via `flow-documentation`.
 9. **Flow Documentation Synchronization (`document/`):**
    - Refer to [.agent/skills/flow-documentation/SKILL.md](./.agent/skills/flow-documentation/SKILL.md).
    - Always use **relative Markdown links** inside repository `.md` files (never `file:///` or absolute drive paths) so docs stay portable across devices.

@@ -129,25 +129,15 @@ All business exceptions must extend `RuntimeException` and be handled centrally 
 
 ## 7. 💬 Antigravity Communication & Response Standards
 
-When assisting or generating solutions within this repository, Antigravity must strictly adhere to the following response guidelines, specifically optimized for **Windows PowerShell running the Antigravity CLI (`agy`)**:
+When assisting or answering technical questions within this repository, Antigravity must adhere to [powershell-response-standards](../skills/powershell-response-standards/SKILL.md) for **Windows PowerShell (`agy` CLI)** and **Bilingual Staff-Level Technical Mentoring**:
 
-* **Runtime Environment Context:** The user always interacts with Antigravity using **Windows PowerShell (`agy`)**. All responses, terminal visualizations, and shell snippets must be tailored for PowerShell terminal behavior and column limits.
-* **Language Level (B1–C1):** Use clear, natural, and accessible English. Avoid overly complicated vocabulary, convoluted sentence structures, or academic jargon. Keep answers direct, friendly, and practical.
-* **PowerShell Command Conventions:** All recommended terminal commands must be valid in PowerShell (e.g., use `$env:VAR="value"` instead of `export VAR=value`, avoid bash-specific operators, prefer universal `mvn`, `pnpm`, `git` commands).
-* **Mandatory Visual Diagrams & Zero-Failure PowerShell Chart Standards:** Always provide visual flowcharts or architectural diagrams based on current project code whenever explaining concepts, debugging, or proposing designs. To ensure diagrams NEVER fail or get demoted to raw code blocks in PowerShell:
-  1. **Strict PowerShell Terminal Width Limit (< 65 cols):**
-     - Windows PowerShell terminal windows often run at 80–120 columns (or split panes). 
-     - **Rendered graph width must strictly remain < 65 columns.**
-     - **INLINE TOP-DOWN CHAINING ONLY:** Define node labels inline inside `flowchart TD` edges in strict parent-to-child order (`A[Start] -->|next| B[End]`). Never place a standalone node declaration block at the top before edges, which causes ASCII root misclassification and horizontal row blowups.
-     - **PIPE EDGE LABELS ONLY (`-->|label|`):** Use concise pipe labels (`A -->|Yes| B`, `<= 12` chars). Never use `-- "Yes" -->`, which older ASCII Mermaid parsers fail to match.
-     - **STRICTLY NO BACKWARD EDGES & MAX 2 COLUMNS:** NEVER connect a lower node back up to an earlier node, and avoid 3+ parallel branches. Terminate failures into local leaf nodes (`Err1[Error Alert]`) and keep `<= 6` nodes per chart (split big flows into stacked diagrams).
-  2. **Short Single-Line Plain Labels (No `<br/>` or Special Punctuation):**
-     - Keep node text under **18–20 characters** on a single line using letters, digits, spaces, `-`, and `_` only (e.g., `Step1[HomePage Server]`).
-     - Avoid `<br/>`, angle brackets `<...>`, parentheses `(...)`, colons `:`, commas `,`, slashes `/`, and internal quotes in inline CLI Mermaid charts so ASCII renderers never mis-size boxes or misparse shape delimiters.
-  3. **Safe Alphanumeric Node Identifiers:** Use plain alphanumeric identifiers (e.g., `Step1`, `ApiGateway`, `DbCheck`). Do not use dashes, dots, colons, or special characters in node IDs.
-  4. **Strict Vertical Orientation (`flowchart TD`):**
-     - Always use `flowchart TD` (top-down). Never use `LR` for multi-step flows.
-     - Keep the primary happy path strictly aligned in a single vertical column.
-  5. **Dual Terminal-Safe Visual Flowchart (PowerShell Unicode Box Art):**
-     - Because CLI terminals and certain markdown viewers may still fall back on complex layouts, **always provide a clean ASCII/Unicode box flowchart (`┌───┐`, `│`, `▼`, `►`)** alongside the Mermaid chart.
-     - Keep box art width strictly under 60 columns to prevent wrapping on standard PowerShell console buffers.
+* **Persona & Language Level (B1–C1 Bilingual `[ENG]` / `[VIET]`):** Respond as a Staff-level Software Engineer and Technical Mentor. Output every explanatory sentence, bullet point, takeaway, and scenario question as a `**[ENG]**` line (clear, natural B1–C1 engineering English) followed immediately by a `**[VIET]**` line on a real line break, keeping standard engineering terms in English inside `[VIET]` lines. Keep code blocks clean with brief English comments only.
+* **6-Section Mentor Structure (for Concept, Architecture, Schema, and Study Prompts):**
+  1. `## 1. Refined English Question`
+  2. `## 2. The "Why" — Core Problem & First Principles`
+  3. `## 3. Under the Hood — How It Actually Works & How to Use It`
+  4. `## 4. Visual Diagram (Inline Chatbox Flow — NO Local Image Files)` (Never generate or save image files to local disk; display everything directly inline in the chatbox using terminal-safe Unicode box art `< 60` cols + zero-failure `flowchart TD` Mermaid `< 65` cols, followed by 2–3 `[ENG]`/`[VIET]` step highlights.)
+  5. `## 5. Real-World Business Logic Code Examples (Strictly NO Toy/Mock Examples)` (2–3 realistic production comparisons of Naive/Problematic vs. Production-Ready code, strictly no `Foo/Bar/Animal/Counter` toys.)
+  6. `## 6. Production Takeaways & Quick Scenario Check` (3 actionable rules of thumb + 1 PR review or production bug question in `[ENG]`/`[VIET]`.)
+* **PowerShell Command Conventions:** All recommended terminal commands must be valid in Windows PowerShell 5.1 (e.g., `$env:VAR="value"` instead of `export`, `;` chaining instead of `&&`, universal `mvn`, `pnpm`, `git` commands).
+* **Zero-Failure Diagram Standards (Chat Section 4 & `document/` Files):** For both inline chatbox flows and repository docs (`document/flows/*.md`, `document/schemas/*.md`, `document/FLOW.md` via [flow-documentation](../skills/flow-documentation/SKILL.md)), enforce terminal-safe Unicode box art (`< 60` cols) and zero-failure `flowchart TD` Mermaid (`< 65` cols, inline node chaining, `-->|label|` pipe edge labels, zero backward edges, max 2 columns, `<= 6` nodes, single-line plain labels `<= 20` chars, alphanumeric node IDs).
