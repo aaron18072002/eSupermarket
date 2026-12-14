@@ -4,6 +4,8 @@ import com.coding.dto.request.CreateOrderRequest;
 import com.coding.dto.response.DashboardMetricsProjection;
 import com.coding.dto.response.DashboardSummaryResponse;
 import com.coding.dto.response.OrderResponse;
+import com.coding.dto.response.PagedResponse;
+import com.coding.dto.response.TopProductSalesProjection;
 import com.coding.exception.ResourceNotFoundException;
 import com.coding.mapper.OrderMapper;
 import com.coding.model.Order;
@@ -14,11 +16,15 @@ import com.coding.repository.OrderRepository;
 import com.coding.service.IOrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,6 +39,13 @@ public class OrderServiceImpl implements IOrderService {
     private final OrderMapper orderMapper;
 
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final int MAX_PAGE_SIZE = 50;
+    private static final Pageable TOP_PRODUCTS_PAGEABLE = PageRequest.of(0, 5);
+    private static final List<OrderStatus> REVENUE_STATUSES = List.of(
+            OrderStatus.PAID,
+            OrderStatus.PROCESSING,
+            OrderStatus.DELIVERED
+    );
 
     @Override
     public OrderResponse createOrder(CreateOrderRequest request) {
@@ -87,7 +100,7 @@ public class OrderServiceImpl implements IOrderService {
     @Override
     @Transactional(readOnly = true)
     public List<OrderResponse> readAllOrders() {
-        return this.orderRepository.findAll()
+        return this.orderRepository.findAllByOrderByCreatedAtDesc()
                 .stream()
                 .map(order -> this.orderMapper.toResponse(order))
                 .toList();
@@ -95,9 +108,46 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional(readOnly = true)
+    public PagedResponse<OrderResponse> readPagedOrders(
+            int page,
+            int size,
+            OrderStatus status,
+            String query) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(safePage, safeSize);
+        String trimmedQuery = query != null ? query.trim() : "";
+
+        Page<Order> orderPage;
+        if (trimmedQuery.isEmpty()) {
+            orderPage = status != null
+                    ? this.orderRepository.findByStatusOrderByCreatedAtDesc(status, pageable)
+                    : this.orderRepository.findAllByOrderByCreatedAtDesc(pageable);
+        } else {
+            orderPage = status != null
+                    ? this.orderRepository.searchOrdersByStatus(status, trimmedQuery, pageable)
+                    : this.orderRepository.searchAllOrders(trimmedQuery, pageable);
+        }
+
+        List<OrderResponse> items = orderPage.getContent()
+                .stream()
+                .map(order -> this.orderMapper.toResponse(order))
+                .toList();
+
+        return new PagedResponse<>(
+                items,
+                orderPage.getNumber(),
+                orderPage.getSize(),
+                orderPage.getTotalElements(),
+                orderPage.getTotalPages()
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public DashboardSummaryResponse readDashboardSummary() {
         var metrics = Optional.ofNullable(this.orderRepository.getDashboardMetrics())
-                .orElse(new DashboardMetricsProjection(BigDecimal.ZERO, 0L, 0L, 0L, 0L));
+                .orElse(DashboardMetricsProjection.EMPTY);
 
         List<OrderResponse> recentOrders = this.orderRepository
                 .findTop10ByOrderByCreatedAtDesc()
@@ -105,14 +155,37 @@ public class OrderServiceImpl implements IOrderService {
                 .map(order -> this.orderMapper.toResponse(order))
                 .toList();
 
+        List<TopProductSalesProjection> topSellingProducts = Optional.ofNullable(
+                this.orderRepository.findTopSellingProducts(REVENUE_STATUSES, TOP_PRODUCTS_PAGEABLE)
+        ).orElse(List.of());
+
         return new DashboardSummaryResponse(
                 metrics.totalRevenue() != null ? metrics.totalRevenue() : BigDecimal.ZERO,
                 metrics.totalOrders(),
                 metrics.paidOrders(),
+                metrics.processingOrders(),
+                metrics.shippedOrders(),
+                metrics.deliveredOrders(),
                 metrics.pendingOrders(),
                 metrics.cancelledOrders(),
-                recentOrders
+                recentOrders,
+                topSellingProducts
         );
+    }
+
+    @Override
+    public OrderResponse updateOrderStatus(UUID id, OrderStatus status) {
+        Order order = this.orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with ID: " + id));
+
+        order.setStatus(status);
+        if (status == OrderStatus.PAID && order.getPaidAt() == null) {
+            order.setPaidAt(LocalDateTime.now());
+        }
+
+        Order savedOrder = this.orderRepository.save(order);
+        log.info("Updated order [{}] status to {}", savedOrder.getOrderCode(), status);
+        return this.orderMapper.toResponse(savedOrder);
     }
 
     private String generateUniqueOrderCode() {

@@ -1,9 +1,12 @@
 package com.coding.controller;
 
 import com.coding.dto.request.CreateOrderRequest;
+import com.coding.dto.request.UpdateOrderStatusRequest;
 import com.coding.dto.response.ApiResponse;
 import com.coding.dto.response.DashboardSummaryResponse;
 import com.coding.dto.response.OrderResponse;
+import com.coding.dto.response.PagedResponse;
+import com.coding.model.OrderStatus;
 import com.coding.security.JwtUtil;
 import com.coding.service.IOrderService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -16,9 +19,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -96,6 +101,43 @@ public class OrderController {
                 ApiResponse.<List<OrderResponse>>builder()
                         .status(HttpStatus.OK.value())
                         .message("All orders retrieved successfully")
+                        .data(response)
+                        .build()
+        );
+    }
+
+    @Operation(summary = "Get paginated and filtered orders for Admin Dashboard (Admin Only)")
+    @GetMapping("/paged")
+    public ResponseEntity<ApiResponse<PagedResponse<OrderResponse>>> readPagedOrders(
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(required = false) String query) {
+        this.jwtUtil.validateAdminRole(authHeader);
+        PagedResponse<OrderResponse> response = this.orderService.readPagedOrders(
+                page, size, status, query);
+        return ResponseEntity.ok(
+                ApiResponse.<PagedResponse<OrderResponse>>builder()
+                        .status(HttpStatus.OK.value())
+                        .message("Paged orders retrieved successfully")
+                        .data(response)
+                        .build()
+        );
+    }
+
+    @Operation(summary = "Update order status (Admin Only)")
+    @PutMapping("/{id}/status")
+    public ResponseEntity<ApiResponse<OrderResponse>> updateOrderStatus(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateOrderStatusRequest request,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader) {
+        this.jwtUtil.validateAdminRole(authHeader);
+        OrderResponse response = this.orderService.updateOrderStatus(id, request.status());
+        return ResponseEntity.ok(
+                ApiResponse.<OrderResponse>builder()
+                        .status(HttpStatus.OK.value())
+                        .message("Order status updated successfully")
                         .data(response)
                         .build()
         );

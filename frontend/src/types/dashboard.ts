@@ -37,13 +37,41 @@ export interface OrderResponse {
   items: OrderItemResponse[];
 }
 
+export interface TopProductSalesResponse {
+  productSku: string;
+  productName: string;
+  unitsSold: number;
+  totalRevenue: number;
+}
+
 export interface OrderDashboardSummaryResponse {
   totalRevenue: number;
   totalOrders: number;
   paidOrders: number;
+  processingOrders: number;
+  shippedOrders: number;
+  deliveredOrders: number;
   pendingOrders: number;
   cancelledOrders: number;
   recentOrders: OrderResponse[];
+  topSellingProducts: TopProductSalesResponse[];
+}
+
+export interface PagedResponse<T> {
+  items: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+export interface UpdateOrderStatusRequest {
+  status: OrderStatus;
+}
+
+export interface UserDashboardSummaryResponse {
+  totalUsers: number;
+  adminCount: number;
 }
 
 export type StockStatus = "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";

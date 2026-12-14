@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1111.34 307" width="1111.34" height="307" style="--bg:#FAF8F5;--fg:#1F1916;--line:#8B5E3C;--accent:#3E2723;--muted:#6E6259;--surface:#FFFFFF;--border:#D8CFC4;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter%2C%20-apple-system%2C%20BlinkMacSystemFont%2C%20sans-serif:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="Tabs" data-to="Paged" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Orders tab" points="519.2096666666666,64.9 519.2096666666666,80.9 124.18650000000001,80.9 124.1865,173.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Tabs" data-to="StatusPut" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Order modal" points="548.1843333333334,64.9 548.1843333333334,92.9 354.563,92.9 354.563,173.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Tabs" data-to="InvList" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Inventory tab" points="577.1589999999999,64.9 577.1589999999999,173.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Tabs" data-to="InvSave" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Stock modal" points="606.1336666666666,64.9 606.1336666666666,92.9 801.6075000000001,92.9 801.6075000000001,173.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Tabs" data-to="UsersList" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Users tab" points="635.1083333333333,64.9 635.1083333333333,80.9 1010.4949999999999,80.9 1010.4949999999999,173.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Paged" data-to="Rbac" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="124.1865,210.1 124.1865,226.10000000000002 577.159,226.10000000000002 577.159,242.10000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="StatusPut" data-to="Rbac" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="354.563,210.1 354.563,226.10000000000002 577.159,226.10000000000002 577.159,242.10000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="InvList" data-to="Rbac" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="577.159,210.1 577.159,226.10000000000002 577.159,226.10000000000002 577.159,242.10000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="InvSave" data-to="Rbac" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="801.6075000000001,210.1 801.6075000000001,226.10000000000002 577.159,226.10000000000002 577.159,242.10000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="UsersList" data-to="Rbac" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1010.4949999999999,210.1 1010.4949999999999,226.10000000000002 577.159,226.10000000000002 577.159,242.10000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="Tabs" data-to="Paged" data-label="Orders tab">
+  <rect x="89.68650000000002" y="115.9" width="68.14" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="123.75650000000002" y="131.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Orders tab</text>
+</g>
+<g class="edge-label" data-from="Tabs" data-to="StatusPut" data-label="Order modal">
+  <rect x="316.563" y="103.9" width="75.26800000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="354.197" y="119.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Order modal</text>
+</g>
+<g class="edge-label" data-from="Tabs" data-to="InvList" data-label="Inventory tab">
+  <rect x="537.6589999999999" y="99.9" width="78.83200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="577.0749999999999" y="115.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Inventory tab</text>
+</g>
+<g class="edge-label" data-from="Tabs" data-to="InvSave" data-label="Stock modal">
+  <rect x="764.1075000000001" y="103.9" width="74.08000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="801.1475" y="119.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Stock modal</text>
+</g>
+<g class="edge-label" data-from="Tabs" data-to="UsersList" data-label="Users tab">
+  <rect x="978.4949999999999" y="115.9" width="63.388000000000005" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1010.1889999999999" y="131.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Users tab</text>
+</g>
+<g class="node" data-id="Tabs" data-label="Dashboard Active Tab" data-shape="rectangle">
+  <rect x="490.23499999999996" y="28" width="173.84799999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="577.159" y="46.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Dashboard Active Tab</text>
+</g>
+<g class="node" data-id="Paged" data-label="GET /api/v1/orders/paged" data-shape="rectangle">
+  <rect x="28" y="173.2" width="192.373" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="124.1865" y="191.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">GET /api/v1/orders/paged</text>
+</g>
+<g class="node" data-id="StatusPut" data-label="PUT /api/v1/orders/{id}/status" data-shape="rectangle">
+  <rect x="248.37300000000002" y="173.2" width="212.37999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="354.563" y="191.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">PUT /api/v1/orders/{id}/status</text>
+</g>
+<g class="node" data-id="InvList" data-label="GET /api/v1/inventories" data-shape="rectangle">
+  <rect x="488.753" y="173.2" width="176.81199999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="577.159" y="191.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">GET /api/v1/inventories</text>
+</g>
+<g class="node" data-id="InvSave" data-label="POST/PUT /api/v1/inventories" data-shape="rectangle">
+  <rect x="693.565" y="173.2" width="216.08499999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="801.6075000000001" y="191.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">POST/PUT /api/v1/inventories</text>
+</g>
+<g class="node" data-id="UsersList" data-label="GET /api/v1/users" data-shape="rectangle">
+  <rect x="937.6499999999999" y="173.2" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1010.4949999999999" y="191.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">GET /api/v1/users</text>
+</g>
+<g class="node" data-id="Rbac" data-label="JwtUtil.validateAdminRole" data-shape="rectangle">
+  <rect x="481.343" y="242.10000000000002" width="191.63199999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="577.159" y="260.55" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">JwtUtil.validateAdminRole</text>
+</g>
+</svg>

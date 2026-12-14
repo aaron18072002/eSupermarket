@@ -102,29 +102,29 @@ public class ProductServiceImpl implements IProductService {
     @Override
     public ProductResponse readProductById(UUID productId) {
         return this.productRepository.findById(productId)
-                .map(this.productMapper::toResponse)
+                .map(product -> this.productMapper.toResponse(product))
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + productId));
     }
 
     @Override
     public ProductResponse readProductBySku(String sku) {
         return this.productRepository.findBySku(sku)
-                .map(this.productMapper::toResponse)
+                .map(product -> this.productMapper.toResponse(product))
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with SKU: " + sku));
     }
 
     @Override
     public ProductResponse readProductByBarcode(String barcode) {
         return this.productRepository.findByBarcode(barcode)
-                .map(this.productMapper::toResponse)
+                .map(product -> this.productMapper.toResponse(product))
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with barcode: " + barcode));
     }
 
     @Override
     public List<ProductResponse> readAllProducts() {
-        return this.productRepository.findAll()
+        return this.productRepository.findAllWithRelations()
                 .stream()
-                .map(this.productMapper::toResponse)
+                .map(product -> this.productMapper.toResponse(product))
                 .toList();
     }
 
@@ -132,7 +132,7 @@ public class ProductServiceImpl implements IProductService {
     public List<ProductResponse> readProductsByCategory(UUID categoryId) {
         return this.productRepository.findByCategoryId(categoryId)
                 .stream()
-                .map(this.productMapper::toResponse)
+                .map(product -> this.productMapper.toResponse(product))
                 .toList();
     }
 
@@ -140,7 +140,7 @@ public class ProductServiceImpl implements IProductService {
     public List<ProductResponse> readProductsByBrand(UUID brandId) {
         return this.productRepository.findByBrandId(brandId)
                 .stream()
-                .map(this.productMapper::toResponse)
+                .map(product -> this.productMapper.toResponse(product))
                 .toList();
     }
 
@@ -148,7 +148,7 @@ public class ProductServiceImpl implements IProductService {
     public List<ProductResponse> searchProducts(String query) {
         return this.productRepository.searchProducts(query)
                 .stream()
-                .map(this.productMapper::toResponse)
+                .map(product -> this.productMapper.toResponse(product))
                 .toList();
     }
 

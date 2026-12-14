@@ -1,10 +1,10 @@
-<#
+﻿<#
 .SYNOPSIS
     eSupermarket - Local Database Initialization & Seeding Script (PowerShell for Windows)
 
 .DESCRIPTION
     Applies Flyway migrations and seed data to local PostgreSQL Docker containers
-    for the Điện Máy Xanh microservice domains (catalog_db, user_db, order_db, inventory_db).
+    for the eSupermarket microservice domains (catalog_db, user_db, order_db, inventory_db).
 
 .PARAMETER Domain
     The domain database to manage: 'catalog', 'user', 'order', 'inventory', or 'all'.
@@ -176,7 +176,7 @@ function Invoke-DomainMigrations([string]$DomainName, [string]$Container, [strin
 # Show help if requested
 if ($Domain -eq "help" -or $Domain -eq "-h" -or $Domain -eq "--help") {
     Write-Host "=================================================================" -ForegroundColor Cyan
-    Write-Host "  Điện Máy Xanh / eSupermarket - Local Database Initialization" -ForegroundColor Cyan
+    Write-Host "  eSupermarket - Local Database Initialization" -ForegroundColor Cyan
     Write-Host "================================================================="
     Write-Host "Usage:"
     Write-Host "  .\local-init-data.ps1 <domain> [mode]"

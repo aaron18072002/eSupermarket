@@ -16,66 +16,28 @@ Complete end-to-end request lifecycle for user authentication from the browser t
 
 ## 1. 📊 Visual End-to-End Flow
 
-### Terminal-Safe Overview (Unicode Box Art)
+![End-to-End Authentication Flow](../diagrams/loginFlow.svg)
 
-```text
-┌────────────────────────────────────────────────────────┐
-│ 1. BROWSER & NEXT.JS FE (:3000)                        │
-│    LoginForm validates email/password & calls          │
-│    createAuthLogin() -> readAppConfig() (:8080)        │
-└───────────────────────────┬────────────────────────────┘
-                            │ OPTIONS + POST /auth/login
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 2. API GATEWAY (:8080) & EUREKA (:8761)                │
-│    CORS allows :3000 | RouterValidator: OPEN endpoint  │
-│    Resolve lb://user-service via Eureka -> :8082       │
-└───────────────────────────┬────────────────────────────┘
-                            │ Forward POST JSON
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 3. USER SERVICE (:8082)                                │
-│    AuthController (@Valid LoginRequest)                │
-│    AuthServiceImpl: BCrypt verify + ACTIVE check       │
-└───────────────────────────┬────────────────────────────┘
-                            │ JPA / JDBC (:5436)
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 4. POSTGRESQL user_db (:5436)                          │
-│    SELECT users + user_roles (EAGER)                   │
-│    INSERT refresh_tokens (7-day opaque token)          │
-└───────────────────────────┬────────────────────────────┘
-                            │ 200 OK ApiResponse JSON
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 5. RESPONSE -> FE STORAGE -> REDIRECT                  │
-│    JwtUtil signs HS256 JWT (24h) -> AuthResponse       │
-│    convertApiResponse() -> storeAuthTokens()           │
-│    localStorage saved -> router.push(destination)      │
-└────────────────────────────────────────────────────────┘
-```
-
-### Interactive Diagram (Mermaid `flowchart TD`)
+<details>
+<summary>View Mermaid &amp; Terminal Diagram Source (rendered via beautiful-mermaid)</summary>
 
 ```mermaid
-flowchart TD
-    Browser["1. Browser UI<br/>LoginForm submit"] --> FormCheck{"Email and pass<br/>valid format?"}
-    FormCheck -- "No" --> ErrForm["Show inline<br/>error banner"]
-    FormCheck -- "Yes" --> PostLogin["2. authService<br/>POST /auth/login"]
-    PostLogin --> Gateway["3. API Gateway<br/>CORS and :8080"]
-    Gateway --> AuthFilter["RouterValidator<br/>Public auth path"]
-    AuthFilter --> Eureka["4. Eureka :8761<br/>lb://user-service"]
-    Eureka --> UserSvc["5. User Service<br/>AuthController"]
-    UserSvc --> DbLookup["6. user_db :5436<br/>SELECT user+roles"]
-    DbLookup --> VerifyCred{"BCrypt match &<br/>status ACTIVE?"}
-    VerifyCred -- "No" --> ErrAuth["401 Unauthorized<br/>ErrorResponse"]
-    VerifyCred -- "Yes" --> IssueToken["7. Issue Tokens<br/>JWT + INSERT token"]
-    IssueToken --> ConvertResp["8. apiClient.ts<br/>convertApiResponse"]
-    ConvertResp --> StatusCheck{"HTTP 200 &<br/>data present?"}
-    StatusCheck -- "No" --> ErrApi["Display alert<br/>response.message"]
-    StatusCheck -- "Yes" --> SaveLocal["9. localStorage<br/>storeAuthTokens()"]
-    SaveLocal --> Redirect["10. router.push<br/>and refresh()"]
+sequenceDiagram
+    participant B as Browser LoginForm
+    participant G as API Gateway :8080
+    participant U as User Service :8082
+    participant DB as user_db :5436
+    B->>G: POST /api/v1/auth/login
+    G->>U: Route lb://user-service
+    U->>DB: SELECT users + user_roles
+    DB-->>U: User entity + BCrypt hash
+    U->>U: Verify BCrypt & ACTIVE status
+    U->>DB: INSERT refresh_tokens
+    U-->>G: 200 ApiResponse AuthResponse
+    G-->>B: Store JWT in localStorage & redirect
 ```
+
+</details>
 
 ---
 

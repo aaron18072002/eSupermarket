@@ -84,7 +84,7 @@ public class InventoryServiceImpl implements IInventoryService {
     @Override
     @Transactional(readOnly = true)
     public List<InventoryResponse> readAllInventories() {
-        return this.inventoryRepository.findAll()
+        return this.inventoryRepository.findAllByOrderByUpdatedAtDesc()
                 .stream()
                 .map(inv -> this.inventoryMapper.toResponse(inv))
                 .toList();
@@ -104,7 +104,7 @@ public class InventoryServiceImpl implements IInventoryService {
     public InventoryDashboardSummaryResponse readDashboardSummary() {
         StockSummaryProjection summary = Optional.ofNullable(
                 this.inventoryRepository.getStockSummary()
-        ).orElse(new StockSummaryProjection(0L, 0L, 0L, 0L));
+        ).orElse(StockSummaryProjection.EMPTY);
 
         List<InventoryResponse> lowStockAlerts = this.inventoryRepository.findLowStockInventories()
                 .stream()

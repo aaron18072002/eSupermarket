@@ -21,11 +21,14 @@ eSupermarket/
 │   └── SKILL.md                  # This documentation workflow skill
 ├── backend/                      # Spring Boot microservices
 ├── database/                     # PostgreSQL Docker & Flyway migrations
-├── document/                     # Living architecture, flow & schema docs
+├── document/                     # Living Architecture, Flow & Schema Docs
 │   ├── README.md                 # Master index of backend, flows & schemas
 │   ├── FLOW.md                   # Backend inter-module communication only
+│   ├── diagrams/                 # Crisp SVGs generated via beautiful-mermaid
 │   ├── flows/                    # One file per Next.js route or user journey
-│   │   └── loginFlow.md          # /login end-to-end flow (Browser -> DB)
+│   │   ├── loginFlow.md          # /login end-to-end flow (Browser -> DB)
+│   │   ├── productDetailFlow.md  # /products/[id] PDP flow
+│   │   └── cartCheckoutFlow.md   # /cart & order checkout flow
 │   └── schemas/                  # One file per downstream backend database
 │       ├── catalogSchema.md      # catalog-service (catalog_db :5435)
 │       ├── userSchema.md         # user-service (user_db :5436)
@@ -55,24 +58,18 @@ Also update [document/FLOW.md](../../../document/FLOW.md) whenever **backend int
 
 ## 📝 Standard Template for `document/flows/<feature>Flow.md`
 
-Every page/feature flow file uses **camelCase** naming ending in `Flow.md` (e.g., `loginFlow.md`, `homeCatalogFlow.md`, `productDetailFlow.md`) and must include these 6 sections:
+Every page/feature flow file uses **camelCase** naming ending in `Flow.md` (e.g., `loginFlow.md`, `productDetailFlow.md`, `cartCheckoutFlow.md`) and includes these 5 sections:
 
 ### 1. Header & Quick Metadata Table
 State the route URL, Next.js `page.tsx`, client interactive leaf, API Gateway endpoint, downstream microservice, and database tables.
 
-### 2. Terminal-Safe Unicode Box Flowchart (`< 60` columns)
-Include a clean box-drawing overview (`┌`, `─`, `┐`, `│`, `└`, `┘`, `▼`) strictly under **60 columns** wide for `agy` / PowerShell CLI readability.
+### 2. Visual Flow Diagram (`beautiful-mermaid` SVG + Collapsible Mermaid Source)
+- Register/update the Mermaid diagram definition in `frontend\scripts\renderFlowDiagrams.mjs` using the Warm Minimalist White & Brown theme (`#FAF8F5`, `#3E2723`, `#8B5E3C`, `#1F1916`).
+- Run `cd frontend; npm.cmd run docs:render` to generate crisp vector SVGs into `document\diagrams\<name>.svg`.
+- Embed the SVG with a relative Markdown image link (`![Flow Title](../diagrams/<name>.svg)`) and place the Mermaid source block inside `<details>` right below it so IntelliJ, VS Code, and GitHub all render crisp visuals.
+- *(Note: Inline chatbox explanations still follow `powershell-response-standards` without saving images to disk.)*
 
-### 3. Mermaid End-to-End Flowchart (`flowchart TD`)
-Follow all rules from [powershell-response-standards](../powershell-response-standards/SKILL.md):
-- Vertical orientation (`flowchart TD`) and rendered width `< 65` columns
-- Define node labels inline inside top-down edges (never a standalone node block at top)
-- Use pipe edge labels (`-->|Yes|`) instead of `-- "Yes" -->`
-- **Strictly NO backward edges / cycles** (error branches terminate in local leaf nodes like `ErrAuth[401 Error]`) and max 2 columns (`<= 6` nodes per chart)
-- Keep labels on a single line `<= 20` characters with plain text (avoid `<br/>`, `<...>`, `(...)`, `:`, `,`, `/`, and internal quotes)
-- Alphanumeric node IDs only (no hyphens, colons, or dots)
-
-### 4. Deep Layer-by-Layer Trace
+### 3. Deep Layer-by-Layer Trace
 Trace the exact execution in order:
 1. **Browser & Next.js Frontend (`:3000`)** — Component state, validation, `envConfig`, `services/*`
 2. **API Gateway (`:8080`) & Eureka (`:8761`)** — CORS preflight, `RouterValidator`, `AuthenticationFilter`, `lb://` resolution
@@ -80,10 +77,10 @@ Trace the exact execution in order:
 4. **PostgreSQL Database (`:543x`)** — Exact tables, queries/inserts, constraints, indexes, eager/batch loading
 5. **Response Path & Frontend State** — `convertApiResponse()`, `localStorage` or RSC cache, navigation/redirect
 
-### 5. Status & Error Matrix + Key Payloads
+### 4. Status & Error Matrix + Key Payloads
 List all handled HTTP status codes (`200`/`201`, `400`, `401`, `403`, `404`, `409`, `503`) with exact frontend and backend behavior, plus key request/response shapes.
 
-### 6. Verified Source References
+### 5. Verified Source References
 List exact plain-text repository file paths with line numbers and symbol names (e.g., `frontend\src\app\_components\HeroPromoSection.tsx` (lines 12–48)) instead of clickable links to source code files. Never document unverified code or assumed behavior.
 - **Plain Text Code Paths + Lines:** When citing source code files (`frontend\...`, `backend\...`, `database\...`), write plain text paths with exact line numbers rather than Markdown hyperlinks.
 - **Strictly Relative Markdown Links for Docs:** When linking between Markdown documents inside the repo (e.g., `./FLOW.md`, `./flows/loginFlow.md`), always use relative paths, never `file:///` URLs or machine-specific drive paths (`C:/...`).
@@ -107,7 +104,7 @@ Create one file per downstream backend database using **camelCase** naming endin
 Before finishing any task that triggers this skill:
 - [ ] `document/flows/<feature>Flow.md` (and/or `document/schemas/<module>Schema.md`) reflects the exact current symbol names, ports, endpoints, and DB tables.
 - [ ] Source code references use plain-text paths with line ranges (no code hyperlinks); doc-to-doc links use relative paths (zero `file:///` or absolute drive paths).
-- [ ] Unicode box diagram width is strictly `< 60` columns.
-- [ ] Mermaid `flowchart TD` uses inline node chaining, pipe edge labels (`-->|label|`), zero backward edges, max 2 columns, and single-line plain labels `<= 20` chars (`erDiagram` used cleanly inside `document/schemas/*.md`).
+- [ ] Flow SVGs in `document/diagrams/` are regenerated via `cd frontend; npm.cmd run docs:render` (`beautiful-mermaid`) whenever diagrams change.
+- [ ] Schema diagrams use valid Mermaid `erDiagram` inside `document/schemas/*.md`, and terminal boxes remain `< 60` columns wide.
 - [ ] `document/README.md` indexes the flow and schema files with relative links.
 - [ ] `document/FLOW.md` is updated if any backend module-to-module routing or OpenFeign call changed.

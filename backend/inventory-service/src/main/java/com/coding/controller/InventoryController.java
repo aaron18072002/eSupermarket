@@ -93,9 +93,11 @@ public class InventoryController {
         );
     }
 
-    @Operation(summary = "Get all inventory records")
+    @Operation(summary = "Get all inventory records (Admin Only)")
     @GetMapping
-    public ResponseEntity<ApiResponse<List<InventoryResponse>>> readAllInventories() {
+    public ResponseEntity<ApiResponse<List<InventoryResponse>>> readAllInventories(
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader) {
+        this.jwtUtil.validateAdminRole(authHeader);
         List<InventoryResponse> response = this.inventoryService.readAllInventories();
         return ResponseEntity.ok(
                 ApiResponse.<List<InventoryResponse>>builder()

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ProductGroupResponse, ProductResponse } from "@/types/catalog";
-import { formatVndCurrency } from "@/utils/formatters";
+import { formatVndCurrency, resolveProductImage } from "@/utils/formatters";
 
 export interface HeroPromoSectionProps {
   productGroups: ProductGroupResponse[];
@@ -14,9 +14,7 @@ export const HeroPromoSection = ({
   featuredProducts,
   selectedGroupId,
 }: HeroPromoSectionProps) => {
-  const showcaseItems = featuredProducts
-    .filter((product) => (product.imageUrls || []).length > 0)
-    .slice(0, 2);
+  const showcaseItems = featuredProducts.slice(0, 2);
 
   return (
     <section className="space-y-8">
@@ -74,17 +72,18 @@ export const HeroPromoSection = ({
           {showcaseItems.length > 0 ? (
             <div className="grid grid-cols-2 gap-4">
               {showcaseItems.map((item) => (
-                <div
+                <Link
                   key={item.id}
+                  href={`/products/${item.id}`}
                   className="rounded-2xl bg-white p-3.5 border border-[#EAE3DB]
-                    shadow-sm space-y-2.5"
+                    shadow-sm space-y-2.5 hover:border-[#8B5E3C] transition-colors block"
                 >
                   <div
                     className="relative aspect-square w-full overflow-hidden
                       rounded-xl bg-[#FAF8F5]"
                   >
                     <Image
-                      src={item.imageUrls[0]}
+                      src={resolveProductImage(item.imageUrls)}
                       alt={item.name}
                       fill
                       sizes="220px"
@@ -100,7 +99,7 @@ export const HeroPromoSection = ({
                       {formatVndCurrency(item.price)}
                     </p>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           ) : (

@@ -2,6 +2,7 @@ package com.coding.service;
 
 import com.coding.dto.request.ChangePasswordRequest;
 import com.coding.dto.request.UpdateUserRequest;
+import com.coding.dto.response.UserDashboardSummaryResponse;
 import com.coding.dto.response.UserResponse;
 
 import java.util.List;
@@ -14,6 +15,8 @@ public interface IUserService {
     UserResponse readUserByEmail(String email);
 
     List<UserResponse> readAllUsers();
+
+    UserDashboardSummaryResponse readDashboardSummary();
 
     UserResponse updateUser(UUID id, UpdateUserRequest request);
 

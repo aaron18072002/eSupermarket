@@ -21,6 +21,8 @@ public interface InventoryRepository extends JpaRepository<Inventory, UUID> {
 
     boolean existsByProductId(UUID productId);
 
+    List<Inventory> findAllByOrderByUpdatedAtDesc();
+
     @Query("SELECT i FROM Inventory i WHERE i.quantityAvailable <= i.safetyStockLevel ORDER BY i.quantityAvailable ASC")
     List<Inventory> findLowStockInventories();
 

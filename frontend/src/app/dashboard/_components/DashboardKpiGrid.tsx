@@ -3,12 +3,14 @@ import { ProductResponse } from "@/types/catalog";
 import {
   InventoryDashboardSummaryResponse,
   OrderDashboardSummaryResponse,
+  UserDashboardSummaryResponse,
 } from "@/types/dashboard";
 import { formatVndCurrency } from "@/utils/formatters";
 
 export interface DashboardKpiGridProps {
   orderSummary: OrderDashboardSummaryResponse | null;
   inventorySummary: InventoryDashboardSummaryResponse | null;
+  userSummary: UserDashboardSummaryResponse | null;
   products: ProductResponse[];
   groupCount: number;
   tagCount: number;
@@ -18,14 +20,16 @@ export interface DashboardKpiGridProps {
 export const DashboardKpiGrid = ({
   orderSummary,
   inventorySummary,
+  userSummary,
   products,
   groupCount,
   tagCount,
   users,
 }: DashboardKpiGridProps) => {
-  const adminCount = users.filter((user) =>
-    user.roles.some((role) => role.toUpperCase() === "ROLE_ADMIN"),
-  ).length;
+  const adminCount =
+    userSummary?.adminCount ??
+    users.filter((user) => user.roles.some((role) => role.toUpperCase() === "ROLE_ADMIN")).length;
+  const totalUsersCount = userSummary?.totalUsers ?? users.length;
 
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -76,6 +80,15 @@ export const DashboardKpiGrid = ({
               {orderSummary.paidOrders} Paid
             </span>
             <span className="rounded-full bg-[#F5F1EC] px-2.5 py-0.5 text-[#5C4033] font-medium">
+              {orderSummary.processingOrders} Processing
+            </span>
+            <span className="rounded-full bg-[#F5F1EC] px-2.5 py-0.5 text-[#5C4033] font-medium">
+              {orderSummary.shippedOrders} Shipped
+            </span>
+            <span className="rounded-full bg-[#ECFDF3] px-2.5 py-0.5 text-[#067647] font-medium">
+              {orderSummary.deliveredOrders} Delivered
+            </span>
+            <span className="rounded-full bg-[#FFFAEB] px-2.5 py-0.5 text-[#B54708] font-medium">
               {orderSummary.pendingOrders} Pending
             </span>
             <span className="rounded-full bg-[#FEF3F2] px-2.5 py-0.5 text-[#B42318] font-medium">
@@ -150,7 +163,7 @@ export const DashboardKpiGrid = ({
             {tagCount} Tags
           </span>
           <span className="rounded-full bg-[#F5F1EC] px-2.5 py-0.5 font-medium">
-            {users.length} Users ({adminCount} Admin)
+            {totalUsersCount} Users ({adminCount} Admin)
           </span>
         </div>
       </article>

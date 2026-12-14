@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,7 +16,13 @@ import lombok.Setter;
 import java.util.UUID;
 
 @Entity
-@Table(name = "inventories")
+@Table(
+        name = "inventories",
+        indexes = {
+                @Index(name = "idx_inventories_product_id", columnList = "product_id"),
+                @Index(name = "idx_inventories_qty_safety", columnList = "quantity_available, safety_stock_level")
+        }
+)
 @Getter
 @Setter
 @Builder

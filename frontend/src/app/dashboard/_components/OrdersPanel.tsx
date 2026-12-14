@@ -1,13 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { updateOrderStatus } from "@/services/dashboardService";
 import { OrderResponse, OrderStatus } from "@/types/dashboard";
 import { formatDateTimeLabel, formatVndCurrency } from "@/utils/formatters";
 
+export interface OrdersServerPaginationConfig {
+  page: number;
+  totalPages: number;
+  totalElements: number;
+  isLoading: boolean;
+  statusFilter: "ALL" | OrderStatus;
+  searchQuery: string;
+  onQueryChange: (page: number, status: "ALL" | OrderStatus, query: string) => void;
+}
+
 export interface OrdersPanelProps {
   orders: OrderResponse[];
+  authToken: string;
   errorMessage: string | null;
   title?: string;
+  onOrderUpdated: () => void;
+  serverPagination?: OrdersServerPaginationConfig;
 }
 
 const orderStatusFilters: Array<"ALL" | OrderStatus> = [
@@ -15,6 +29,15 @@ const orderStatusFilters: Array<"ALL" | OrderStatus> = [
   "PROCESSING",
   "PAID",
   "PENDING_PAYMENT",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED",
+];
+
+const editableOrderStatuses: OrderStatus[] = [
+  "PENDING_PAYMENT",
+  "PROCESSING",
+  "PAID",
   "SHIPPED",
   "DELIVERED",
   "CANCELLED",
@@ -35,28 +58,104 @@ const resolveOrderBadgeStyle = (status: OrderStatus): string => {
 
 export const OrdersPanel = ({
   orders,
+  authToken,
   errorMessage,
   title = "Order Management",
+  onOrderUpdated,
+  serverPagination,
 }: OrdersPanelProps) => {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | OrderStatus>("ALL");
+  const [localSearch, setLocalSearch] = useState(serverPagination?.searchQuery ?? "");
+  const [localStatus, setLocalStatus] = useState<"ALL" | OrderStatus>("ALL");
   const [selectedOrder, setSelectedOrder] = useState<OrderResponse | null>(null);
+  const [pendingStatus, setPendingStatus] = useState<OrderStatus>("PROCESSING");
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [statusUpdateError, setStatusUpdateError] = useState<string | null>(null);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const normalizedSearch = searchTerm.trim().toLowerCase();
-  const filteredOrders = orders.filter((order) => {
-    if (statusFilter !== "ALL" && order.status !== statusFilter) {
-      return false;
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
+
+  const activeStatus = serverPagination ? serverPagination.statusFilter : localStatus;
+
+  const filteredOrders = useMemo(() => {
+    if (serverPagination) {
+      return orders;
     }
-    if (normalizedSearch.length === 0) {
-      return true;
+    const normalizedSearch = localSearch.trim().toLowerCase();
+    return orders.filter((order) => {
+      if (localStatus !== "ALL" && order.status !== localStatus) {
+        return false;
+      }
+      if (normalizedSearch.length === 0) {
+        return true;
+      }
+      return (
+        order.orderCode.toLowerCase().includes(normalizedSearch) ||
+        order.customerName.toLowerCase().includes(normalizedSearch) ||
+        (order.customerEmail || "").toLowerCase().includes(normalizedSearch) ||
+        order.customerPhone.toLowerCase().includes(normalizedSearch)
+      );
+    });
+  }, [orders, localSearch, localStatus, serverPagination]);
+
+  const handleSearchInputChange = (nextValue: string) => {
+    setLocalSearch(nextValue);
+    if (!serverPagination) {
+      return;
     }
-    return (
-      order.orderCode.toLowerCase().includes(normalizedSearch) ||
-      order.customerName.toLowerCase().includes(normalizedSearch) ||
-      (order.customerEmail || "").toLowerCase().includes(normalizedSearch) ||
-      order.customerPhone.toLowerCase().includes(normalizedSearch)
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    debounceTimerRef.current = setTimeout(() => {
+      serverPagination.onQueryChange(0, serverPagination.statusFilter, nextValue);
+    }, 350);
+  };
+
+  const handleStatusPillClick = (nextStatus: "ALL" | OrderStatus) => {
+    if (serverPagination) {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+      serverPagination.onQueryChange(0, nextStatus, localSearch);
+      return;
+    }
+    setLocalStatus(nextStatus);
+  };
+
+  const openOrderModal = (order: OrderResponse) => {
+    setSelectedOrder(order);
+    setPendingStatus(order.status);
+    setStatusUpdateError(null);
+  };
+
+  const handleSaveOrderStatus = async () => {
+    if (!selectedOrder || pendingStatus === selectedOrder.status) {
+      return;
+    }
+    setIsUpdatingStatus(true);
+    setStatusUpdateError(null);
+
+    const response = await updateOrderStatus(
+      selectedOrder.id,
+      { status: pendingStatus },
+      authToken,
     );
-  });
+
+    setIsUpdatingStatus(false);
+
+    if (response.status === 200 && response.data) {
+      setSelectedOrder(response.data);
+      setPendingStatus(response.data.status);
+      onOrderUpdated();
+    } else {
+      setStatusUpdateError(response.message || "Unable to update order status.");
+    }
+  };
 
   return (
     <section className="rounded-3xl bg-white border border-[#EAE3DB] p-6 space-y-5">
@@ -70,8 +169,8 @@ export const OrdersPanel = ({
 
         <input
           type="text"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          value={localSearch}
+          onChange={(e) => handleSearchInputChange(e.target.value)}
           placeholder="Search order code, customer, phone..."
           className="w-full sm:w-72 px-4 py-2 rounded-full bg-[#FAF8F5]
             border border-[#E5DDD3] text-xs text-[#1F1916] placeholder-[#94877C]
@@ -85,10 +184,10 @@ export const OrdersPanel = ({
           <button
             key={statusOption}
             type="button"
-            onClick={() => setStatusFilter(statusOption)}
+            onClick={() => handleStatusPillClick(statusOption)}
             className={`px-3 py-1 rounded-full text-[11px] font-medium border
               transition-colors ${
-                statusFilter === statusOption
+                activeStatus === statusOption
                   ? "bg-[#3E2723] border-[#3E2723] text-white"
                   : "bg-[#FAF8F5] border-[#EAE3DB] text-[#5C4033] hover:border-[#8B5E3C]"
               }`}
@@ -107,7 +206,11 @@ export const OrdersPanel = ({
         </div>
       )}
 
-      {!errorMessage && filteredOrders.length === 0 && (
+      {serverPagination?.isLoading && (
+        <div className="text-xs text-[#8B5E3C] font-medium">Loading paged orders...</div>
+      )}
+
+      {!errorMessage && !serverPagination?.isLoading && filteredOrders.length === 0 && (
         <div
           className="rounded-2xl border border-dashed border-[#D8CFC4]
             bg-[#FAF8F5] p-10 text-center text-xs text-[#6E6259]"
@@ -168,7 +271,7 @@ export const OrdersPanel = ({
                   <td className="py-3.5 text-right">
                     <button
                       type="button"
-                      onClick={() => setSelectedOrder(order)}
+                      onClick={() => openOrderModal(order)}
                       className="rounded-full border border-[#D8CFC4] bg-white px-3 py-1
                         text-[11px] font-medium text-[#3E2723]
                         hover:bg-[#3E2723] hover:text-white transition-colors"
@@ -180,6 +283,53 @@ export const OrdersPanel = ({
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {serverPagination && serverPagination.totalPages > 0 && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 pt-2
+            border-t border-[#F3EFEA] text-xs text-[#6E6259]"
+        >
+          <span>
+            Page {serverPagination.page + 1} of {serverPagination.totalPages} •{" "}
+            {serverPagination.totalElements} orders
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={serverPagination.page <= 0 || serverPagination.isLoading}
+              onClick={() =>
+                serverPagination.onQueryChange(
+                  serverPagination.page - 1,
+                  serverPagination.statusFilter,
+                  localSearch,
+                )
+              }
+              className="px-3.5 py-1.5 rounded-full border border-[#D8CFC4] bg-white
+                text-[#3E2723] font-medium disabled:opacity-40 hover:border-[#3E2723]"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              disabled={
+                serverPagination.page + 1 >= serverPagination.totalPages ||
+                serverPagination.isLoading
+              }
+              onClick={() =>
+                serverPagination.onQueryChange(
+                  serverPagination.page + 1,
+                  serverPagination.statusFilter,
+                  localSearch,
+                )
+              }
+              className="px-3.5 py-1.5 rounded-full border border-[#D8CFC4] bg-white
+                text-[#3E2723] font-medium disabled:opacity-40 hover:border-[#3E2723]"
+            >
+              Next
+            </button>
+          </div>
         </div>
       )}
 
@@ -237,6 +387,46 @@ export const OrdersPanel = ({
                   Total: {formatVndCurrency(selectedOrder.totalAmount)}
                 </p>
               </div>
+            </div>
+
+            {/* Order Status Update Control */}
+            <div className="rounded-2xl bg-[#FAF8F5] border border-[#EAE3DB] p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8B5E3C]">
+                    Update Fulfillment Status
+                  </p>
+                  <p className="text-[11px] text-[#6E6259]">
+                    Transition order state and refresh dashboard metrics.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={pendingStatus}
+                    onChange={(e) => setPendingStatus(e.target.value as OrderStatus)}
+                    className="px-3 py-1.5 rounded-full bg-white border border-[#D8CFC4]
+                      text-xs text-[#1F1916] focus:outline-none focus:border-[#5C4033]"
+                  >
+                    {editableOrderStatuses.map((statusItem) => (
+                      <option key={statusItem} value={statusItem}>
+                        {statusItem}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={isUpdatingStatus || pendingStatus === selectedOrder.status}
+                    onClick={() => void handleSaveOrderStatus()}
+                    className="px-4 py-1.5 rounded-full bg-[#3E2723] hover:bg-[#5C4033]
+                      disabled:bg-[#C4B8AD] text-xs font-medium text-white transition-colors"
+                  >
+                    {isUpdatingStatus ? "Updating..." : "Save Status"}
+                  </button>
+                </div>
+              </div>
+              {statusUpdateError && (
+                <p className="text-xs text-[#B42318] font-medium">{statusUpdateError}</p>
+              )}
             </div>
 
             {selectedOrder.notes && (

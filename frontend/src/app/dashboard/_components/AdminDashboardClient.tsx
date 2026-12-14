@@ -19,10 +19,11 @@ import {
 } from "@/services/catalogService";
 import {
   readAllInventories,
-  readAllOrders,
   readAllUsers,
   readInventoryDashboardSummary,
   readOrderDashboardSummary,
+  readPagedOrders,
+  readUserDashboardSummary,
 } from "@/services/dashboardService";
 import { UserResponse } from "@/types/auth";
 import {
@@ -38,12 +39,16 @@ import {
   InventoryResponse,
   OrderDashboardSummaryResponse,
   OrderResponse,
+  OrderStatus,
+  PagedResponse,
+  UserDashboardSummaryResponse,
 } from "@/types/dashboard";
 import { CatalogOverviewPanel } from "./CatalogOverviewPanel";
 import { DashboardHeader } from "./DashboardHeader";
 import { DashboardKpiGrid } from "./DashboardKpiGrid";
 import { InventoryPanel } from "./InventoryPanel";
 import { OrdersPanel } from "./OrdersPanel";
+import { TopSellingProductsPanel } from "./TopSellingProductsPanel";
 import { UsersPanel } from "./UsersPanel";
 
 type DashboardTab = "overview" | "orders" | "inventory" | "catalog" | "users";
@@ -85,15 +90,22 @@ export const AdminDashboardClient = ({
   const [isLoadingData, setIsLoadingData] = useState<boolean>(false);
 
   const [orderSummary, setOrderSummary] = useState<OrderDashboardSummaryResponse | null>(null);
-  const [orders, setOrders] = useState<OrderResponse[]>([]);
+  const [pagedOrders, setPagedOrders] = useState<PagedResponse<OrderResponse> | null>(null);
+  const [ordersPage, setOrdersPage] = useState<number>(0);
+  const [ordersStatusFilter, setOrdersStatusFilter] = useState<"ALL" | OrderStatus>("ALL");
+  const [ordersSearchQuery, setOrdersSearchQuery] = useState<string>("");
+  const [isOrdersLoading, setIsOrdersLoading] = useState<boolean>(false);
   const [ordersError, setOrdersError] = useState<string | null>(null);
 
   const [inventorySummary, setInventorySummary] =
     useState<InventoryDashboardSummaryResponse | null>(null);
   const [inventories, setInventories] = useState<InventoryResponse[]>([]);
+  const [inventoriesLoaded, setInventoriesLoaded] = useState<boolean>(false);
   const [inventoryError, setInventoryError] = useState<string | null>(null);
 
+  const [userSummary, setUserSummary] = useState<UserDashboardSummaryResponse | null>(null);
   const [users, setUsers] = useState<UserResponse[]>([]);
+  const [usersLoaded, setUsersLoaded] = useState<boolean>(false);
   const [usersError, setUsersError] = useState<string | null>(null);
 
   const [products, setProducts] = useState<ProductResponse[]>(initialProducts);
@@ -104,124 +116,171 @@ export const AdminDashboardClient = ({
   const [tags, setTags] = useState<TagResponse[]>(initialTags);
   const [catalogError, setCatalogError] = useState<string | null>(initialCatalogError);
 
-  const loadAdminMetrics = useCallback(async (token: string) => {
-    setIsLoadingData(true);
-
-    const [
-      orderSummaryRes,
-      allOrdersRes,
-      inventorySummaryRes,
-      allInventoriesRes,
-      allUsersRes,
-      productsRes,
-      categoriesRes,
-      brandsRes,
-      suppliersRes,
-      groupsRes,
-      tagsRes,
-    ] = await Promise.all([
-      readOrderDashboardSummary(token),
-      readAllOrders(token),
-      readInventoryDashboardSummary(token),
-      readAllInventories(token),
-      readAllUsers(token),
-      readProducts(),
-      readCategories(),
-      readBrands(),
-      readSuppliers(),
-      readProductGroups(),
-      readTags(),
-    ]);
-
-    const protectedStatuses = [
-      orderSummaryRes.status,
-      allOrdersRes.status,
-      inventorySummaryRes.status,
-      allInventoriesRes.status,
-      allUsersRes.status,
-    ];
-
-    if (protectedStatuses.includes(401)) {
+  const applyProtectedGate = useCallback((statuses: number[]): boolean => {
+    if (statuses.includes(401)) {
       deleteAuthTokens();
       setUserProfile(null);
       setAuthToken("");
       setSessionGate("unauthenticated");
-      setIsLoadingData(false);
-      return;
+      return true;
     }
-
-    if (protectedStatuses.includes(403)) {
+    if (statuses.includes(403)) {
       setSessionGate("forbidden");
-      setIsLoadingData(false);
-      return;
+      return true;
     }
-
-    if (orderSummaryRes.status === 200 && orderSummaryRes.data) {
-      setOrderSummary(orderSummaryRes.data);
-    } else {
-      setOrderSummary(null);
-    }
-
-    if (allOrdersRes.status === 200 && allOrdersRes.data) {
-      setOrders(allOrdersRes.data);
-      setOrdersError(null);
-    } else {
-      setOrders(orderSummaryRes.data?.recentOrders ?? []);
-      setOrdersError(
-        orderSummaryRes.status === 200 ? null : allOrdersRes.message || orderSummaryRes.message,
-      );
-    }
-
-    if (inventorySummaryRes.status === 200 && inventorySummaryRes.data) {
-      setInventorySummary(inventorySummaryRes.data);
-    } else {
-      setInventorySummary(null);
-    }
-
-    if (allInventoriesRes.status === 200 && allInventoriesRes.data) {
-      setInventories(allInventoriesRes.data);
-      setInventoryError(null);
-    } else {
-      setInventories(inventorySummaryRes.data?.lowStockAlerts ?? []);
-      setInventoryError(
-        inventorySummaryRes.status === 200
-          ? null
-          : allInventoriesRes.message || inventorySummaryRes.message,
-      );
-    }
-
-    if (allUsersRes.status === 200 && allUsersRes.data) {
-      setUsers(allUsersRes.data);
-      setUsersError(null);
-    } else {
-      setUsers([]);
-      setUsersError(allUsersRes.message);
-    }
-
-    if (productsRes.status === 200 && productsRes.data) {
-      setProducts(productsRes.data);
-      setCatalogError(null);
-    } else {
-      setCatalogError(productsRes.message);
-    }
-    if (categoriesRes.status === 200 && categoriesRes.data) {
-      setCategories(categoriesRes.data);
-    }
-    if (brandsRes.status === 200 && brandsRes.data) {
-      setBrands(brandsRes.data);
-    }
-    if (suppliersRes.status === 200 && suppliersRes.data) {
-      setSuppliers(suppliersRes.data);
-    }
-    if (groupsRes.status === 200 && groupsRes.data) {
-      setProductGroups(groupsRes.data);
-    }
-    if (tagsRes.status === 200 && tagsRes.data) {
-      setTags(tagsRes.data);
-    }
-
-    setIsLoadingData(false);
+    return false;
   }, []);
+
+  const loadSummaryMetrics = useCallback(
+    async (token: string, includeCatalog: boolean) => {
+      setIsLoadingData(true);
+
+      const summaryPromise = Promise.all([
+        readOrderDashboardSummary(token),
+        readInventoryDashboardSummary(token),
+        readUserDashboardSummary(token),
+      ]);
+
+      const catalogPromise = includeCatalog
+        ? Promise.all([
+            readProducts(),
+            readCategories(),
+            readBrands(),
+            readSuppliers(),
+            readProductGroups(),
+            readTags(),
+          ])
+        : Promise.resolve(null);
+
+      const [summaryResults, catalogResults] = await Promise.all([summaryPromise, catalogPromise]);
+
+      const [orderSummaryRes, inventorySummaryRes, userSummaryRes] = summaryResults;
+      const stoppedByGate = applyProtectedGate([
+        orderSummaryRes.status,
+        inventorySummaryRes.status,
+        userSummaryRes.status,
+      ]);
+
+      if (stoppedByGate) {
+        setIsLoadingData(false);
+        return;
+      }
+
+      if (orderSummaryRes.status === 200 && orderSummaryRes.data) {
+        setOrderSummary(orderSummaryRes.data);
+        setOrdersError(null);
+      } else {
+        setOrderSummary(null);
+        setOrdersError(orderSummaryRes.message);
+      }
+
+      if (inventorySummaryRes.status === 200 && inventorySummaryRes.data) {
+        setInventorySummary(inventorySummaryRes.data);
+        setInventoryError(null);
+      } else {
+        setInventorySummary(null);
+        setInventoryError(inventorySummaryRes.message);
+      }
+
+      if (userSummaryRes.status === 200 && userSummaryRes.data) {
+        setUserSummary(userSummaryRes.data);
+        setUsersError(null);
+      } else {
+        setUserSummary(null);
+        setUsersError(userSummaryRes.message);
+      }
+
+      if (catalogResults) {
+        const [productsRes, categoriesRes, brandsRes, suppliersRes, groupsRes, tagsRes] =
+          catalogResults;
+        if (productsRes.status === 200 && productsRes.data) {
+          setProducts(productsRes.data);
+          setCatalogError(null);
+        } else {
+          setCatalogError(productsRes.message);
+        }
+        if (categoriesRes.status === 200 && categoriesRes.data) {
+          setCategories(categoriesRes.data);
+        }
+        if (brandsRes.status === 200 && brandsRes.data) {
+          setBrands(brandsRes.data);
+        }
+        if (suppliersRes.status === 200 && suppliersRes.data) {
+          setSuppliers(suppliersRes.data);
+        }
+        if (groupsRes.status === 200 && groupsRes.data) {
+          setProductGroups(groupsRes.data);
+        }
+        if (tagsRes.status === 200 && tagsRes.data) {
+          setTags(tagsRes.data);
+        }
+      }
+
+      setIsLoadingData(false);
+    },
+    [applyProtectedGate],
+  );
+
+  const loadPagedOrdersData = useCallback(
+    async (token: string, page: number, status: "ALL" | OrderStatus, query: string) => {
+      setIsOrdersLoading(true);
+      setOrdersPage(page);
+      setOrdersStatusFilter(status);
+      setOrdersSearchQuery(query);
+
+      const response = await readPagedOrders(token, page, 10, status, query);
+      if (applyProtectedGate([response.status])) {
+        setIsOrdersLoading(false);
+        return;
+      }
+
+      if (response.status === 200 && response.data) {
+        setPagedOrders(response.data);
+        setOrdersError(null);
+      } else {
+        setOrdersError(response.message);
+      }
+      setIsOrdersLoading(false);
+    },
+    [applyProtectedGate],
+  );
+
+  const loadAllInventoriesData = useCallback(
+    async (token: string) => {
+      const response = await readAllInventories(token);
+      if (applyProtectedGate([response.status])) {
+        return;
+      }
+
+      if (response.status === 200 && response.data) {
+        setInventories(response.data);
+        setInventoriesLoaded(true);
+        setInventoryError(null);
+      } else {
+        setInventoryError(response.message);
+      }
+    },
+    [applyProtectedGate],
+  );
+
+  const loadAllUsersData = useCallback(
+    async (token: string) => {
+      const response = await readAllUsers(token);
+      if (applyProtectedGate([response.status])) {
+        return;
+      }
+
+      if (response.status === 200 && response.data) {
+        setUsers(response.data);
+        setUsersLoaded(true);
+        setUsersError(null);
+      } else {
+        setUsers([]);
+        setUsersError(response.message);
+      }
+    },
+    [applyProtectedGate],
+  );
 
   useEffect(() => {
     const token = readAuthToken();
@@ -240,8 +299,60 @@ export const AdminDashboardClient = ({
 
     setAuthToken(token);
     setSessionGate("authorized");
-    void loadAdminMetrics(token);
-  }, [loadAdminMetrics]);
+    void loadSummaryMetrics(token, false);
+  }, [loadSummaryMetrics]);
+
+  const handleTabSelect = (nextTab: DashboardTab) => {
+    setActiveTab(nextTab);
+    if (!authToken) {
+      return;
+    }
+    if (nextTab === "orders" && !pagedOrders) {
+      void loadPagedOrdersData(authToken, ordersPage, ordersStatusFilter, ordersSearchQuery);
+    }
+    if (nextTab === "inventory" && !inventoriesLoaded) {
+      void loadAllInventoriesData(authToken);
+    }
+    if (nextTab === "users" && !usersLoaded) {
+      void loadAllUsersData(authToken);
+    }
+  };
+
+  const handleFullRefresh = () => {
+    if (!authToken) {
+      return;
+    }
+    void loadSummaryMetrics(authToken, true);
+    if (activeTab === "orders" || pagedOrders) {
+      void loadPagedOrdersData(authToken, ordersPage, ordersStatusFilter, ordersSearchQuery);
+    }
+    if (activeTab === "inventory" || inventoriesLoaded) {
+      void loadAllInventoriesData(authToken);
+    }
+    if (activeTab === "users" || usersLoaded) {
+      void loadAllUsersData(authToken);
+    }
+  };
+
+  const handleOrderUpdated = () => {
+    if (!authToken) {
+      return;
+    }
+    void loadSummaryMetrics(authToken, false);
+    if (pagedOrders) {
+      void loadPagedOrdersData(authToken, ordersPage, ordersStatusFilter, ordersSearchQuery);
+    }
+  };
+
+  const handleInventoryUpdated = () => {
+    if (!authToken) {
+      return;
+    }
+    void loadSummaryMetrics(authToken, false);
+    if (inventoriesLoaded || activeTab === "inventory") {
+      void loadAllInventoriesData(authToken);
+    }
+  };
 
   const handleSignOut = () => {
     deleteAuthTokens();
@@ -257,11 +368,7 @@ export const AdminDashboardClient = ({
       <DashboardHeader
         userProfile={userProfile}
         isRefreshing={isLoadingData}
-        onRefresh={() => {
-          if (authToken) {
-            void loadAdminMetrics(authToken);
-          }
-        }}
+        onRefresh={handleFullRefresh}
         onSignOut={handleSignOut}
       />
 
@@ -363,7 +470,7 @@ export const AdminDashboardClient = ({
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => handleTabSelect(tab.id)}
                     className={`px-4 py-2 rounded-full text-xs font-medium border
                       transition-colors ${
                         activeTab === tab.id
@@ -380,6 +487,7 @@ export const AdminDashboardClient = ({
             <DashboardKpiGrid
               orderSummary={orderSummary}
               inventorySummary={inventorySummary}
+              userSummary={userSummary}
               products={products}
               groupCount={productGroups.length}
               tagCount={tags.length}
@@ -388,10 +496,15 @@ export const AdminDashboardClient = ({
 
             {activeTab === "overview" && (
               <div className="space-y-6">
+                <TopSellingProductsPanel
+                  topSellingProducts={orderSummary?.topSellingProducts ?? []}
+                />
                 <OrdersPanel
-                  orders={orderSummary?.recentOrders ?? orders}
+                  orders={orderSummary?.recentOrders ?? []}
+                  authToken={authToken}
                   errorMessage={ordersError}
                   title="Recent Orders (Top 10)"
+                  onOrderUpdated={handleOrderUpdated}
                 />
                 <InventoryPanel
                   inventories={inventories}
@@ -399,17 +512,34 @@ export const AdminDashboardClient = ({
                   catalogProducts={products}
                   authToken={authToken}
                   errorMessage={inventoryError}
-                  onInventoryUpdated={() => {
-                    if (authToken) {
-                      void loadAdminMetrics(authToken);
-                    }
-                  }}
+                  showWarehouseTable={false}
+                  onOpenFullInventory={() => handleTabSelect("inventory")}
+                  onInventoryUpdated={handleInventoryUpdated}
                 />
               </div>
             )}
 
             {activeTab === "orders" && (
-              <OrdersPanel orders={orders} errorMessage={ordersError} title="All Store Orders" />
+              <OrdersPanel
+                orders={pagedOrders?.items ?? []}
+                authToken={authToken}
+                errorMessage={ordersError}
+                title="All Store Orders"
+                onOrderUpdated={handleOrderUpdated}
+                serverPagination={{
+                  page: pagedOrders?.page ?? ordersPage,
+                  totalPages: pagedOrders?.totalPages ?? 0,
+                  totalElements: pagedOrders?.totalElements ?? 0,
+                  isLoading: isOrdersLoading,
+                  statusFilter: ordersStatusFilter,
+                  searchQuery: ordersSearchQuery,
+                  onQueryChange: (nextPage, nextStatus, nextQuery) => {
+                    if (authToken) {
+                      void loadPagedOrdersData(authToken, nextPage, nextStatus, nextQuery);
+                    }
+                  },
+                }}
+              />
             )}
 
             {activeTab === "inventory" && (
@@ -419,11 +549,7 @@ export const AdminDashboardClient = ({
                 catalogProducts={products}
                 authToken={authToken}
                 errorMessage={inventoryError}
-                onInventoryUpdated={() => {
-                  if (authToken) {
-                    void loadAdminMetrics(authToken);
-                  }
-                }}
+                onInventoryUpdated={handleInventoryUpdated}
               />
             )}
 

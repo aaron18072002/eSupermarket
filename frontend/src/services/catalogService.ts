@@ -13,6 +13,16 @@ export const readProducts = async (): Promise<ApiResponse<ProductResponse[]>> =>
   return readGatewayResource<ProductResponse[]>("/api/v1/products");
 };
 
+export const readProductById = async (productId: string): Promise<ApiResponse<ProductResponse>> => {
+  return readGatewayResource<ProductResponse>(`/api/v1/products/${productId}`);
+};
+
+export const readProductsByCategory = async (
+  categoryId: string,
+): Promise<ApiResponse<ProductResponse[]>> => {
+  return readGatewayResource<ProductResponse[]>(`/api/v1/products/category/${categoryId}`);
+};
+
 export const searchProducts = async (query: string): Promise<ApiResponse<ProductResponse[]>> => {
   return readGatewayResource<ProductResponse[]>("/api/v1/products/search", undefined, {
     query: query.trim(),

@@ -1,15 +1,15 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ProductQuickViewTrigger } from "@/app/_components/ProductQuickViewTrigger";
 import { ProductResponse } from "@/types/catalog";
-import { formatPackageSpec, formatVndCurrency } from "@/utils/formatters";
+import { formatPackageSpec, formatVndCurrency, resolveProductImage } from "@/utils/formatters";
 
 export interface ProductCardProps {
   product: ProductResponse;
 }
 
 export const ProductCard = ({ product }: ProductCardProps) => {
-  const sortedImages = [...(product.imageUrls || [])].sort((a, b) => a.localeCompare(b));
-  const primaryImage = sortedImages[0] || null;
+  const primaryImage = resolveProductImage(product.imageUrls);
 
   const sortedTags = [...(product.tags || [])].sort((a, b) => a.name.localeCompare(b.name));
   const primaryTag = sortedTags[0]?.name || null;
@@ -23,8 +23,9 @@ export const ProductCard = ({ product }: ProductCardProps) => {
     <article className="group flex flex-col justify-between">
       <div>
         {/* Minimal Warm Alabaster Image Stage */}
-        <div
-          className="relative aspect-square w-full overflow-hidden rounded-2xl
+        <Link
+          href={`/products/${product.id}`}
+          className="relative block aspect-square w-full overflow-hidden rounded-2xl
             bg-[#FAF8F5] border border-[#EFEAE4]
             transition-colors duration-300 group-hover:border-[#8B5E3C]"
         >
@@ -48,23 +49,14 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             </span>
           )}
 
-          {primaryImage ? (
-            <Image
-              src={primaryImage}
-              alt={product.name}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="object-contain p-5 transition-transform duration-500 group-hover:scale-105"
-            />
-          ) : (
-            <div
-              className="h-full w-full flex items-center justify-center
-                text-xs font-medium text-[#94877C]"
-            >
-              {product.sku}
-            </div>
-          )}
-        </div>
+          <Image
+            src={primaryImage}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-contain p-5 transition-transform duration-500 group-hover:scale-105"
+          />
+        </Link>
 
         {/* Minimalist Gallery Metadata Below Image */}
         <div className="pt-3.5 space-y-1.5">
@@ -78,12 +70,14 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             </span>
           </div>
 
-          <h3
-            className="line-clamp-2 min-h-[2.5rem] text-sm font-medium text-[#1F1916]
-              leading-snug transition-colors group-hover:text-[#5C4033]"
-          >
-            {product.name}
-          </h3>
+          <Link href={`/products/${product.id}`} className="block">
+            <h3
+              className="line-clamp-2 min-h-[2.5rem] text-sm font-medium text-[#1F1916]
+                leading-snug transition-colors group-hover:text-[#5C4033]"
+            >
+              {product.name}
+            </h3>
+          </Link>
 
           {sortedAttributes.length > 0 && (
             <div className="flex flex-wrap gap-1.5 pt-0.5">

@@ -14,8 +14,16 @@ This directory stores the living architecture and end-to-end flow documentation 
 
 | Route / Feature | Flow Document | Frontend Entry | Backend Service & DB |
 | :--- | :--- | :--- | :--- |
+| **`/products/[id]`** (Product Detail) | [productDetailFlow.md](./flows/productDetailFlow.md) | `frontend\src\app\products\[id]\page.tsx` | `api-gateway` (`:8080`) → `catalog-service` (`:8081`) → `catalog_db` (`:5435`) |
+| **`/cart`** (Cart & Checkout) | [cartCheckoutFlow.md](./flows/cartCheckoutFlow.md) | `frontend\src\app\cart\page.tsx` | `api-gateway` (`:8080`) → `order-service` (`:8083`) → `order_db` (`:5437`) |
 | **`/login`** (User Sign In) | [loginFlow.md](./flows/loginFlow.md) | `frontend\src\app\login\page.tsx` | `api-gateway` (`:8080`) → `user-service` (`:8082`) → `user_db` (`:5436`) |
 | **`/dashboard`** (Admin Dashboard) | [adminDashboardFlow.md](./flows/adminDashboardFlow.md) | `frontend\src\app\dashboard\page.tsx` | `api-gateway` (`:8080`) → `order-service` (`:8083`), `inventory-service` (`:8084`), `catalog-service` (`:8081`), `user-service` (`:8082`) |
+
+### Rendering Flow Diagrams (`beautiful-mermaid`)
+All visual flow SVGs under `document/diagrams/` are generated from Mermaid sources using `beautiful-mermaid` (`frontend/scripts/renderFlowDiagrams.mjs`):
+```powershell
+cd frontend; npm.cmd run docs:render
+```
 
 ---
 

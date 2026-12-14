@@ -1,5 +1,5 @@
 -- ==============================================================================
--- eSupermarket / Điện Máy Xanh - Catalog Service Inspection & Testing Queries
+-- eSupermarket - Catalog Service Inspection & Testing Queries
 -- Based on entities in: backend/catalog-service/src/main/java/com/coding/model
 -- Compatible with PostgreSQL 16 & DBeaver
 -- ==============================================================================

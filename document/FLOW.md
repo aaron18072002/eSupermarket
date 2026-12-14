@@ -10,47 +10,43 @@ For browser-to-database page walkthroughs (Next.js frontend through backend), se
 
 Every backend module runs as an independent Spring Boot process with its own responsibility and isolated PostgreSQL database:
 
-```text
-┌────────────────────────────────────────────────────────┐
-│ EUREKA SERVER (:8761) - Service Registry               │
-│ Tracks live IPs/ports for all backend modules          │
-└────────▲─────────────▲─────────────▲─────────────▲─────┘
-         │ Register    │ Register    │ Register    │ Register
-┌────────┴─────────────┴─────────────┴─────────────┴─────┐
-│ API GATEWAY (:8080) - Spring Cloud Gateway (Netty)     │
-│ RouterValidator + AuthenticationFilter + lb:// routing │
-└───┬──────────────┬───────────────┬──────────────┬──────┘
-    │ lb://        │ lb://         │ lb://        │ lb://
-    ▼              ▼               ▼              ▼
-┌────────┐    ┌─────────┐    ┌──────────┐   ┌───────────┐
-│Catalog │    │User     │    │Order     │   │Inventory  │
-│(:8081) │    │(:8082)  │    │(:8083)   │   │(:8084)    │
-└───┬────┘    └────┬────┘    └────┬─────┘   └─────┬─────┘
-    │              │              │               │
-    ▼              ▼              ▼               ▼
-┌────────┐    ┌─────────┐    ┌──────────┐   ┌───────────┐
-│catalog_│    │user_db  │    │order_db  │   │inventory_ │
-│db :5435│    │:5436    │    │:5437     │   │db :5438   │
-└────────┘    └─────────┘    └──────────┘   └───────────┘
-```
+![eSupermarket Microservices Topology](./diagrams/backendTopology.svg)
+
+<details>
+<summary>View Mermaid &amp; Terminal Diagram Source (rendered via beautiful-mermaid)</summary>
 
 ```mermaid
 flowchart TD
-    Eureka["eureka-server :8761<br/>Service Phonebook"]
-    Gateway["api-gateway :8080<br/>Edge Router + JWT"]
-    Catalog["catalog-service :8081<br/>catalog_db :5435"]
-    User["user-service :8082<br/>user_db :5436"]
-    Order["order-service :8083<br/>order_db :5437"]
-    Inventory["inventory-service :8084<br/>inventory_db :5438"]
-
-    Gateway -- "Lookup lb://" --> Eureka
-    Gateway -- "/products, /categories" --> Catalog
-    Gateway -- "/auth, /users" --> User
-    Gateway -- "/orders" --> Order
-    Gateway -- "/inventories" --> Inventory
-    Order -. "OpenFeign East-West" .-> Catalog
-    Order -. "OpenFeign East-West" .-> Inventory
+    subgraph Registry ["Discovery Layer"]
+        Eureka["Eureka Server :8761"]
+    end
+    subgraph Edge ["North-South Edge"]
+        Gateway["API Gateway :8080<br/>CORS + JwtUtil + lb://"]
+    end
+    subgraph Services ["Domain Microservices"]
+        Catalog["catalog-service :8081"]
+        User["user-service :8082"]
+        Order["order-service :8083"]
+        Inventory["inventory-service :8084"]
+    end
+    subgraph Databases ["Isolated PostgreSQL 16"]
+        CatDb[("catalog_db :5435")]
+        UserDb[("user_db :5436")]
+        OrderDb[("order_db :5437")]
+        InvDb[("inventory_db :5438")]
+    end
+    Gateway -->|Lookup lb://| Eureka
+    Gateway -->|/products, /categories| Catalog
+    Gateway -->|/auth, /users| User
+    Gateway -->|/orders| Order
+    Gateway -->|/inventories| Inventory
+    Catalog --> CatDb
+    User --> UserDb
+    Order --> OrderDb
+    Inventory --> InvDb
 ```
+
+</details>
 
 | Module | Port | Database (`postgres:16-alpine`) | Primary Role |
 | :--- | :--- | :--- | :--- |
@@ -77,17 +73,23 @@ Think of **Eureka Server** (`EurekaServerApplication`) as the live service phone
 
 Inside `api-gateway`, every incoming request passes through `AuthenticationFilter` (`GlobalFilter`, `Ordered` priority `-1`) before reactive routing:
 
+![API Gateway Edge Routing & JWT Check](./diagrams/gatewayAuthFlow.svg)
+
+<details>
+<summary>View Mermaid Source</summary>
+
 ```mermaid
 flowchart TD
-    InReq["Gateway Request"] --> CorsCheck["globalcors Check<br/>localhost:3000"]
-    CorsCheck --> SecCheck{"RouterValidator<br/>isSecured?"}
-    SecCheck -- "Public" --> LbResolve["Eureka Lookup<br/>lb://target-service"]
-    SecCheck -- "Secured" --> TokenCheck{"Valid Bearer JWT<br/>via JwtUtil?"}
-    TokenCheck -- "Invalid" --> Err401["401 Unauthorized<br/>JSON Error"]
-    TokenCheck -- "Valid" --> LbResolve
-    LbResolve --> Forward["Forward Unchanged<br/>Keep Auth Header"]
-    Forward --> TargetSvc["Target Microservice<br/>:8081 - :8084"]
+    Req["Incoming Request :8080"] --> Cors["globalcors :3000"]
+    Cors --> Sec{"RouterValidator<br/>isSecured?"}
+    Sec -->|Public route| Lb["Eureka lb:// Resolve"]
+    Sec -->|Protected route| Jwt{"Valid HS256 JWT<br/>& not expired?"}
+    Jwt -->|Invalid| Err["401 Unauthorized JSON"]
+    Jwt -->|Valid| Lb
+    Lb --> Target["Forward Auth Header<br/>to :8081 - :8084"]
 ```
+
+</details>
 
 ### Route Dispatch Table (`api-gateway/src/main/resources/application.yaml`)
 * `/api/v1/products/**`, `/api/v1/categories/**`, `/api/v1/brands/**`, `/api/v1/suppliers/**`, `/api/v1/tags/**`, `/api/v1/product-groups/**` → `lb://catalog-service`

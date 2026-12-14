@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { createCartItem } from "@/services/cartService";
 import { ProductResponse } from "@/types/catalog";
-import { formatPackageSpec, formatVndCurrency } from "@/utils/formatters";
+import { formatPackageSpec, formatVndCurrency, resolveProductImages } from "@/utils/formatters";
 
 export interface ProductQuickViewTriggerProps {
   product: ProductResponse;
@@ -12,9 +14,10 @@ export interface ProductQuickViewTriggerProps {
 export const ProductQuickViewTrigger = ({ product }: ProductQuickViewTriggerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [addedToCart, setAddedToCart] = useState(false);
 
-  const images = [...(product.imageUrls || [])].sort((a, b) => a.localeCompare(b));
-  const activeImage = images[selectedImageIndex] || images[0] || null;
+  const images = resolveProductImages(product.imageUrls);
+  const activeImage = images[selectedImageIndex] || images[0];
   const attributes = [...(product.attributes || [])].sort((a, b) =>
     a.attrKey.localeCompare(b.attrKey),
   );
@@ -192,14 +195,28 @@ export const ProductQuickViewTrigger = ({ product }: ProductQuickViewTriggerProp
                   <p>• Official brand warranty included</p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="w-full rounded-full bg-[#3E2723] hover:bg-[#5C4033]
-                    py-3 text-xs font-medium tracking-wide text-white transition-colors"
-                >
-                  Close Preview
-                </button>
+                <div className="space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      createCartItem(product, 1);
+                      setAddedToCart(true);
+                    }}
+                    className="w-full rounded-full bg-[#3E2723] hover:bg-[#5C4033]
+                      py-3 text-xs font-medium tracking-wide text-white transition-colors"
+                  >
+                    {addedToCart ? "Added to Cart ✓" : "Add to Cart"}
+                  </button>
+                  <Link
+                    href={`/products/${product.id}`}
+                    onClick={() => setIsOpen(false)}
+                    className="block w-full text-center rounded-full border border-[#D8CFC4]
+                      bg-white hover:border-[#3E2723] py-2.5 text-xs font-medium
+                      text-[#3E2723] transition-colors"
+                  >
+                    View Full Details
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

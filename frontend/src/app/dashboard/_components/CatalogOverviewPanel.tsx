@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   BrandResponse,
@@ -35,29 +35,38 @@ export const CatalogOverviewPanel = ({
   const [selectedGroupId, setSelectedGroupId] = useState<string>("ALL");
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
-  const filteredProducts = products.filter((product) => {
-    if (selectedGroupId !== "ALL" && product.groupId !== selectedGroupId) {
-      return false;
-    }
-    if (normalizedSearch.length === 0) {
-      return true;
-    }
-    return (
-      product.sku.toLowerCase().includes(normalizedSearch) ||
-      product.name.toLowerCase().includes(normalizedSearch) ||
-      (product.brandName || "").toLowerCase().includes(normalizedSearch) ||
-      (product.categoryName || "").toLowerCase().includes(normalizedSearch)
-    );
-  });
+  const filteredProducts = useMemo(() => {
+    return products.filter((product) => {
+      if (selectedGroupId !== "ALL" && product.groupId !== selectedGroupId) {
+        return false;
+      }
+      if (normalizedSearch.length === 0) {
+        return true;
+      }
+      return (
+        product.sku.toLowerCase().includes(normalizedSearch) ||
+        product.name.toLowerCase().includes(normalizedSearch) ||
+        (product.brandName || "").toLowerCase().includes(normalizedSearch) ||
+        (product.categoryName || "").toLowerCase().includes(normalizedSearch)
+      );
+    });
+  }, [products, selectedGroupId, normalizedSearch]);
 
-  const countProductsInGroup = (groupId: string): number => {
-    return products.filter((product) => product.groupId === groupId).length;
-  };
+  const { groupCounts, tagCounts } = useMemo(() => {
+    const nextGroupCounts = new Map<string, number>();
+    const nextTagCounts = new Map<string, number>();
 
-  const countProductsWithTag = (tagId: string): number => {
-    return products.filter((product) => (product.tags || []).some((tag) => tag.id === tagId))
-      .length;
-  };
+    for (const product of products) {
+      if (product.groupId) {
+        nextGroupCounts.set(product.groupId, (nextGroupCounts.get(product.groupId) ?? 0) + 1);
+      }
+      for (const tag of product.tags ?? []) {
+        nextTagCounts.set(tag.id, (nextTagCounts.get(tag.id) ?? 0) + 1);
+      }
+    }
+
+    return { groupCounts: nextGroupCounts, tagCounts: nextTagCounts };
+  }, [products]);
 
   return (
     <section className="space-y-6">
@@ -88,7 +97,7 @@ export const CatalogOverviewPanel = ({
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#1F1916] truncate">{group.name}</p>
                   <p className="text-[11px] text-[#6E6259]">
-                    {countProductsInGroup(group.id)} assigned products
+                    {groupCounts.get(group.id) ?? 0} assigned products
                   </p>
                 </div>
                 <Link
@@ -129,7 +138,7 @@ export const CatalogOverviewPanel = ({
                   className="rounded-full bg-[#F5F1EC] px-2 py-0.5 text-[10px]
                     font-semibold text-[#3E2723]"
                 >
-                  {countProductsWithTag(tag.id)}
+                  {tagCounts.get(tag.id) ?? 0}
                 </span>
               </Link>
             ))}

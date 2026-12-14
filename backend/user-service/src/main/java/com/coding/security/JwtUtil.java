@@ -1,7 +1,10 @@
 package com.coding.security;
 
+import com.coding.exception.AccessDeniedException;
+import com.coding.exception.UnauthorizedException;
 import com.coding.model.User;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -14,6 +17,7 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -21,6 +25,9 @@ import java.util.UUID;
 @Slf4j
 @Component
 public class JwtUtil {
+
+    private static final String BEARER_PREFIX = "Bearer ";
+    private static final List<String> ADMIN_ROLE_NAMES = List.of("ROLE_ADMIN", "ADMIN");
 
     private final SecretKey secretKey;
 
@@ -94,6 +101,47 @@ public class JwtUtil {
      */
     public String extractUserId(String token) {
         return extractAllClaims(token).getSubject();
+    }
+
+    /**
+     * Extracts user roles list from token claims.
+     */
+    public List<String> extractRoles(String token) {
+        Claims claims = extractAllClaims(token);
+        Object rolesObj = claims.get("roles");
+        if (rolesObj instanceof Collection<?> collection) {
+            return collection.stream()
+                    .map(role -> role.toString())
+                    .toList();
+        }
+        return List.of();
+    }
+
+    /**
+     * Validates that the authorization header contains a valid JWT with ROLE_ADMIN.
+     */
+    public void validateAdminRole(String authHeader) {
+        if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
+            throw new UnauthorizedException("Missing or invalid Authorization header. Expected 'Bearer <token>'");
+        }
+
+        String token = authHeader.substring(BEARER_PREFIX.length()).trim();
+        try {
+            List<String> roles = extractRoles(token);
+            boolean isAdmin = roles.stream()
+                    .anyMatch(role -> ADMIN_ROLE_NAMES.contains(role.toUpperCase()));
+
+            if (!isAdmin) {
+                log.warn("Access denied: caller lacks ROLE_ADMIN. Assigned roles: {}", roles);
+                throw new AccessDeniedException("Access denied: Administrator privileges required");
+            }
+        } catch (ExpiredJwtException e) {
+            log.warn("JWT token has expired: {}", e.getMessage());
+            throw new UnauthorizedException("Authentication failed: JWT token has expired");
+        } catch (JwtException | IllegalArgumentException e) {
+            log.warn("Invalid JWT token: {}", e.getMessage());
+            throw new UnauthorizedException("Authentication failed: Invalid JWT token");
+        }
     }
 
     /**

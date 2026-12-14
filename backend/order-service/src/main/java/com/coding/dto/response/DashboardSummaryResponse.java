@@ -7,7 +7,11 @@ public record DashboardSummaryResponse(
         BigDecimal totalRevenue,
         long totalOrders,
         long paidOrders,
+        long processingOrders,
+        long shippedOrders,
+        long deliveredOrders,
         long pendingOrders,
         long cancelledOrders,
-        List<OrderResponse> recentOrders
+        List<OrderResponse> recentOrders,
+        List<TopProductSalesProjection> topSellingProducts
 ) {}

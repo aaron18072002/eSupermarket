@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- V2__seed_reference_data.sql
--- Điện Máy Xanh Catalog Domain - Reference & Master Classification Data
+-- eSupermarket Catalog Domain - Reference & Master Classification Data
 -- ==============================================================================
 
 SET client_encoding = 'UTF8';
@@ -22,13 +22,14 @@ INSERT INTO BRANDS (id, name, country, created_at, updated_at) VALUES
 ('b0000000-0000-0000-0000-000000000013', 'Electrolux', 'Thụy Điển', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('b0000000-0000-0000-0000-000000000014', 'Sharp', 'Nhật Bản', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('b0000000-0000-0000-0000-000000000015', 'Sanaky', 'Việt Nam', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-('b0000000-0000-0000-0000-000000000016', 'Asus', 'Đài Loan', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+('b0000000-0000-0000-0000-000000000016', 'Asus', 'Đài Loan', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('b0000000-0000-0000-0000-000000000017', 'Aqua', 'Nhật Bản', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 ON CONFLICT (id) DO UPDATE SET
     name = EXCLUDED.name,
     country = EXCLUDED.country,
     updated_at = CURRENT_TIMESTAMP;
 
--- 2. SEED ROOT CATEGORIES (Main department navigation for Điện Máy Xanh)
+-- 2. SEED ROOT CATEGORIES (Main department navigation)
 INSERT INTO CATEGORIES (id, name, parent_id, created_at, updated_at) VALUES
 ('c0000000-0000-0000-0000-000000000001', 'Tivi, Loa, Âm Thanh', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('c0000000-0000-0000-0000-000000000002', 'Tủ Lạnh, Tủ Đông, Tủ Mát', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
@@ -93,7 +94,7 @@ ON CONFLICT (id) DO UPDATE SET
     name = EXCLUDED.name,
     updated_at = CURRENT_TIMESTAMP;
 
--- 5. SEED TAGS (Retail Promotional Badges matching Điện Máy Xanh Design Tokens)
+-- 5. SEED TAGS (Retail Promotional Badges)
 INSERT INTO TAGS (id, name, created_at, updated_at) VALUES
 ('10000000-0000-0000-0000-000000000001', 'Trả góp 0%', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('10000000-0000-0000-0000-000000000002', 'Giá rẻ quá', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
@@ -102,7 +103,9 @@ INSERT INTO TAGS (id, name, created_at, updated_at) VALUES
 ('10000000-0000-0000-0000-000000000005', 'Mới ra mắt', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('10000000-0000-0000-0000-000000000006', 'Tiết kiệm điện', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('10000000-0000-0000-0000-000000000007', 'Miễn phí lắp đặt', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-('10000000-0000-0000-0000-000000000008', 'Tặng quà VIP', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+('10000000-0000-0000-0000-000000000008', 'Tặng quà VIP', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('10000000-0000-0000-0000-000000000009', 'Giao nhanh 2H', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('10000000-0000-0000-0000-000000000010', 'Bảo hành 2 năm', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 ON CONFLICT (id) DO UPDATE SET
     name = EXCLUDED.name,
     updated_at = CURRENT_TIMESTAMP;

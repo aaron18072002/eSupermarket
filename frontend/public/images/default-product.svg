@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" rx="28" fill="#FAF8F5" />
+  <rect x="16" y="16" width="368" height="368" rx="22" stroke="#EAE3DB" stroke-width="2" />
+  <circle cx="200" cy="176" r="74" fill="#F5F1EC" stroke="#EAE3DB" stroke-width="2" />
+  <path
+    d="M156 160L200 136L244 160V210L200 234L156 210V160Z"
+    fill="#FFFFFF"
+    stroke="#3E2723"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M156 160L200 184L244 160"
+    stroke="#8B5E3C"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M200 184V234"
+    stroke="#3E2723"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
+  <path
+    d="M178 148L222 172"
+    stroke="#D8CFC4"
+    stroke-width="2.5"
+    stroke-linecap="round"
+  />
+  <rect x="128" y="276" width="144" height="30" rx="15" fill="#F5F1EC" stroke="#EAE3DB" />
+  <text
+    x="200"
+    y="296"
+    text-anchor="middle"
+    fill="#5C4033"
+    font-family="Georgia, serif"
+    font-size="13"
+    font-weight="600"
+    letter-spacing="1.2"
+  >
+    eSupermarket
+  </text>
+</svg>

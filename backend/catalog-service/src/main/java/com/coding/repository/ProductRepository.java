@@ -29,6 +29,16 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
 
     List<Product> findByGroupId(UUID groupId);
 
+    @Query("""
+        SELECT DISTINCT p FROM Product p
+        LEFT JOIN FETCH p.category
+        LEFT JOIN FETCH p.brand
+        LEFT JOIN FETCH p.supplier
+        LEFT JOIN FETCH p.group
+        ORDER BY p.createdAt DESC
+    """)
+    List<Product> findAllWithRelations();
+
     @Query("SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%')) " +
            "OR LOWER(p.sku) LIKE LOWER(CONCAT('%', :query, '%')) " +
            "OR LOWER(p.barcode) LIKE LOWER(CONCAT('%', :query, '%'))")

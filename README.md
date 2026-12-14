@@ -121,7 +121,7 @@ All controllers and service interfaces adhere to strict prefix standards:
 
 #### Database Migrations (Flyway):
 - `V1__init_catalog_schema.sql` - Full DDL for all 9 tables, indexes, and constraints.
-- `V2__seed_reference_data.sql` - Master reference data for Điện Máy Xanh categories, brands, suppliers, tags, and groups.
+- `V2__seed_reference_data.sql` - Master reference data for eSupermarket categories, brands, suppliers, tags, and groups.
 - `V3__seed_sample_products.sql` - 20 realistic consumer electronics & appliances with specs, tags, images, and VND pricing.
 
 ---

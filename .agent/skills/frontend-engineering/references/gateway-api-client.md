@@ -49,15 +49,14 @@ export interface ApiResponse<T> {
   "status": 200,
   "message": "Product retrieved successfully",
   "data": {
-    "id": 101,
-    "sku": "TIVI-SONY-55X80L",
-    "name": "Google Tivi Sony 4K 55 inch KD-55X80L",
-    "regularPrice": 16900000,
-    "salePrice": 14490000,
-    "stockQuantity": 25,
-    "specs": [
-      { "key": "Screen", "value": "55 inch 4K" },
-      { "key": "RefreshRate", "value": "60 Hz" }
+    "id": "d0000000-0000-0000-0000-000000000001",
+    "sku": "PROD-APP-001",
+    "name": "Sample Smart Appliance 55 inch",
+    "price": 10490000,
+    "imageUrls": ["/images/default-product.svg"],
+    "attributes": [
+      { "attrKey": "Screen", "attrValue": "55 inch 4K" },
+      { "attrKey": "RefreshRate", "attrValue": "60 Hz" }
     ]
   }
 }

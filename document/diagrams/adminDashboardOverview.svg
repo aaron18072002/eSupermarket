@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 752.6225 702.4929999999999" width="752.6225" height="702.4929999999999" style="--bg:#FAF8F5;--fg:#1F1916;--line:#8B5E3C;--accent:#3E2723;--muted:#6E6259;--surface:#FFFFFF;--border:#D8CFC4;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter%2C%20-apple-system%2C%20BlinkMacSystemFont%2C%20sans-serif:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="Rsc" data-to="Cat" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="SSR once" points="129.79183333333333,64.9 129.79183333333333,334.2929999999999 111.219,334.2929999999999 111.219,406.59299999999996" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Rsc" data-to="Client" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="initial props" points="186.01216666666664,64.9 186.01216666666664,76.9 310.84399999999994,76.9 310.844,149.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Client" data-to="Gate" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Check localStorage" points="310.844,186.10000000000002 310.84399999999994,286.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Gate" data-to="Gate401" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Missing" points="271.57075,404.21975000000003 271.57075,471.493 161.4576249999999,471.493 161.45762499999995,535.793" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Gate" data-to="Gate403" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Non-Admin" points="310.84399999999994,443.493 310.84399999999994,471.493 332.55412499999994,471.493 332.5541249999999,535.793" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Gate" data-to="Summaries" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Authorized" points="350.11724999999996,404.21975 350.11724999999996,455.493 525.1396249999999,455.493 525.1396249999999,535.793" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Summaries" data-to="OrderSum" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="525.1396249999999,572.693 525.1396249999999,592.693 209.92000000000002,592.693 209.92000000000002,612.693" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Summaries" data-to="InvSum" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="525.1396249999999,572.693 525.1396249999999,592.693 450.29999999999995,592.693 450.29999999999995,612.693" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Summaries" data-to="UserSum" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="525.1396249999999,572.693 525.1396249999999,592.693 643.256,592.693 643.256,612.693" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="Rsc" data-to="Cat" data-label="SSR once">
+  <rect x="78.719" y="341.29299999999995" width="64.576" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="111.00699999999999" y="356.4429999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">SSR once</text>
+</g>
+<g class="edge-label" data-from="Rsc" data-to="Client" data-label="initial props">
+  <rect x="274.84399999999994" y="83.9" width="71.70400000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="310.6959999999999" y="99.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">initial props</text>
+</g>
+<g class="edge-label" data-from="Client" data-to="Gate" data-label="Check localStorage">
+  <rect x="255.34399999999994" y="221.10000000000002" width="110.90800000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="310.79799999999994" y="236.25000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Check localStorage</text>
+</g>
+<g class="edge-label" data-from="Gate" data-to="Gate401" data-label="Missing">
+  <rect x="133.4576249999999" y="478.493" width="55.072" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="160.9936249999999" y="493.643" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Missing</text>
+</g>
+<g class="edge-label" data-from="Gate" data-to="Gate403" data-label="Non-Admin">
+  <rect x="298.05412499999994" y="478.493" width="68.14" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="332.12412499999994" y="493.643" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Non-Admin</text>
+</g>
+<g class="edge-label" data-from="Gate" data-to="Summaries" data-label="Authorized">
+  <rect x="490.1396249999999" y="462.493" width="69.92200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="525.1006249999999" y="477.643" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Authorized</text>
+</g>
+<g class="node" data-id="Rsc" data-label="DashboardPage RSC" data-shape="rectangle">
+  <rect x="73.57150000000001" y="28" width="168.66099999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="157.902" y="46.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">DashboardPage RSC</text>
+</g>
+<g class="node" data-id="Cat" data-label="Catalog Service :8081" data-shape="rectangle">
+  <rect x="28" y="406.59299999999996" width="166.438" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="111.219" y="425.04299999999995" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Catalog Service :8081</text>
+</g>
+<g class="node" data-id="Client" data-label="AdminDashboardClient" data-shape="rectangle">
+  <rect x="222.438" y="149.2" width="176.81199999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="310.844" y="167.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">AdminDashboardClient</text>
+</g>
+<g class="node" data-id="Gate" data-label="Has JWT &amp;
+ROLE_ADMIN?" data-shape="diamond">
+  <polygon points="310.84399999999994,286.40000000000003 389.3904999999999,364.9465 310.84399999999994,443.493 232.29749999999996,364.9465" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="310.84399999999994" y="364.9465" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="310.84399999999994" dy="-3.9000000000000012">Has JWT &amp;</tspan><tspan x="310.84399999999994" dy="16.900000000000002">ROLE_ADMIN?</tspan></text>
+</g>
+<g class="node" data-id="Gate401" data-label="401 Sign In Gate" data-shape="rectangle">
+  <rect x="96.39312499999994" y="535.793" width="130.12900000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="161.45762499999995" y="554.243" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">401 Sign In Gate</text>
+</g>
+<g class="node" data-id="Gate403" data-label="403 Access Denied" data-shape="rectangle">
+  <rect x="254.5221249999999" y="535.793" width="156.06400000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="332.5541249999999" y="554.243" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">403 Access Denied</text>
+</g>
+<g class="node" data-id="Summaries" data-label="3 Summary Calls :8080" data-shape="rectangle">
+  <rect x="438.5861249999999" y="535.793" width="173.107" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="525.1396249999999" y="554.243" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">3 Summary Calls :8080</text>
+</g>
+<g class="node" data-id="OrderSum" data-label="Order Summary
+6 Statuses + INNER JOIN Top 5 SKUs" data-shape="rectangle">
+  <rect x="81.12950000000006" y="612.693" width="257.5809999999999" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="209.92000000000002" y="639.593" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="209.92000000000002" dy="-3.9000000000000012">Order Summary</tspan><tspan x="209.92000000000002" dy="16.900000000000002">6 Statuses + INNER JOIN Top 5 SKUs</tspan></text>
+</g>
+<g class="node" data-id="InvSum" data-label="Inventory Summary
+Stock Counts + Alerts" data-shape="rectangle">
+  <rect x="366.71049999999997" y="612.693" width="167.179" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="450.29999999999995" y="639.593" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="450.29999999999995" dy="-3.9000000000000012">Inventory Summary</tspan><tspan x="450.29999999999995" dy="16.900000000000002">Stock Counts + Alerts</tspan></text>
+</g>
+<g class="node" data-id="UserSum" data-label="User Summary
+Total &amp; Admin Counts" data-shape="rectangle">
+  <rect x="561.8895" y="612.693" width="162.733" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="643.256" y="639.593" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="643.256" dy="-3.9000000000000012">User Summary</tspan><tspan x="643.256" dy="16.900000000000002">Total &amp; Admin Counts</tspan></text>
+</g>
+</svg>

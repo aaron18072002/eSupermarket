@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 727.796 530" width="727.796" height="530" style="--bg:#FAF8F5;--fg:#1F1916;--line:#8B5E3C;--accent:#3E2723;--muted:#6E6259;--surface:#FFFFFF;--border:#D8CFC4;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter%2C%20-apple-system%2C%20BlinkMacSystemFont%2C%20sans-serif:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="C" x1="93.28750000000001" y1="70" x2="93.28750000000001" y2="500" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="G" x1="267.64300000000003" y1="70" x2="267.64300000000003" y2="500" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="O" x1="455.70700000000005" y1="70" x2="455.70700000000005" y2="500" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="DB" x1="635.2495" y1="70" x2="635.2495" y2="500" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="C" data-to="C" data-label="Read cart + JWT from localStorage" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="93.28750000000001,90 123.28750000000001,90 123.28750000000001,110 93.28750000000001,110" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="131.28750000000002" y="100" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Read cart + JWT from localStorage</text>
+</g>
+<g class="message" data-from="C" data-to="G" data-label="POST /api/v1/orders (Bearer JWT)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="93.28750000000001" y1="160" x2="267.64300000000003" y2="160" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="180.46525000000003" y="150" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">POST /api/v1/orders (Bearer JWT)</text>
+</g>
+<g class="message" data-from="G" data-to="G" data-label="AuthenticationFilter verify HS256" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="267.64300000000003,200 297.64300000000003,200 297.64300000000003,220 267.64300000000003,220" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="305.64300000000003" y="210" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">AuthenticationFilter verify HS256</text>
+</g>
+<g class="message" data-from="G" data-to="O" data-label="Forward lb://order-service" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="267.64300000000003" y1="270" x2="455.70700000000005" y2="270" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="361.67500000000007" y="260" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Forward lb://order-service</text>
+</g>
+<g class="message" data-from="O" data-to="DB" data-label="INSERT orders + order_items" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="455.70700000000005" y1="310" x2="635.2495" y2="310" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="545.47825" y="300" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">INSERT orders + order_items</text>
+</g>
+<g class="message" data-from="DB" data-to="O" data-label="Saved Order (ORD... PROCESSING)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="635.2495" y1="350" x2="455.70700000000005" y2="350" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <text x="545.47825" y="340" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Saved Order (ORD... PROCESSING)</text>
+</g>
+<g class="message" data-from="O" data-to="C" data-label="201 ApiResponse OrderResponse" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="455.70700000000005" y1="390" x2="93.28750000000001" y2="390" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <text x="274.49725" y="380" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">201 ApiResponse OrderResponse</text>
+</g>
+<g class="message" data-from="C" data-to="C" data-label="Clear cart &amp; show Order Confirmation" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="93.28750000000001,430 123.28750000000001,430 123.28750000000001,450 93.28750000000001,450" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="131.28750000000002" y="440" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Clear cart &amp; show Order Confirmation</text>
+</g>
+<g class="actor" data-id="C" data-label="CartClient :3000" data-type="participant">
+  <rect x="30" y="30" width="126.57500000000002" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="93.28750000000001" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">CartClient :3000</text>
+</g>
+<g class="actor" data-id="G" data-label="API Gateway :8080" data-type="participant">
+  <rect x="196.57500000000005" y="30" width="142.136" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="267.64300000000003" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">API Gateway :8080</text>
+</g>
+<g class="actor" data-id="O" data-label="Order Service :8083" data-type="participant">
+  <rect x="378.711" y="30" width="153.99200000000002" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="455.70700000000005" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Order Service :8083</text>
+</g>
+<g class="actor" data-id="DB" data-label="order_db :5437" data-type="participant">
+  <rect x="572.703" y="30" width="125.09299999999998" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="635.2495" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">order_db :5437</text>
+</g>
+</svg>

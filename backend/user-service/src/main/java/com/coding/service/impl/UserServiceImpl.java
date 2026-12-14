@@ -2,6 +2,7 @@ package com.coding.service.impl;
 
 import com.coding.dto.request.ChangePasswordRequest;
 import com.coding.dto.request.UpdateUserRequest;
+import com.coding.dto.response.UserDashboardSummaryResponse;
 import com.coding.dto.response.UserResponse;
 import com.coding.exception.InvalidCredentialsException;
 import com.coding.exception.ResourceNotFoundException;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Slf4j
@@ -49,9 +51,16 @@ public class UserServiceImpl implements IUserService {
     @Override
     @Transactional(readOnly = true)
     public List<UserResponse> readAllUsers() {
-        return this.userRepository.findAll().stream()
+        return this.userRepository.findAllWithRolesOrderByCreatedAtDesc().stream()
                 .map(user -> this.userMapper.toResponse(user))
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserDashboardSummaryResponse readDashboardSummary() {
+        return Optional.ofNullable(this.userRepository.getUserDashboardSummary())
+                .orElse(UserDashboardSummaryResponse.EMPTY);
     }
 
     @Override

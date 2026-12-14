@@ -2,6 +2,7 @@ package com.coding.service;
 
 import com.coding.dto.request.ChangePasswordRequest;
 import com.coding.dto.request.UpdateUserRequest;
+import com.coding.dto.response.UserDashboardSummaryResponse;
 import com.coding.dto.response.UserResponse;
 import com.coding.exception.InvalidCredentialsException;
 import com.coding.exception.ResourceNotFoundException;
@@ -143,6 +144,21 @@ class UserServiceTest {
 
         verify(refreshTokenRepository).deleteByUser(sampleUser);
         verify(userRepository).delete(sampleUser);
+    }
+
+    @Test
+    @DisplayName("Should return user dashboard summary counts and fallback to EMPTY when null")
+    void testReadDashboardSummary() {
+        UserDashboardSummaryResponse expected = new UserDashboardSummaryResponse(12L, 2L);
+        when(userRepository.getUserDashboardSummary()).thenReturn(expected);
+
+        UserDashboardSummaryResponse summary = userService.readDashboardSummary();
+
+        assertEquals(12L, summary.totalUsers());
+        assertEquals(2L, summary.adminCount());
+
+        when(userRepository.getUserDashboardSummary()).thenReturn(null);
+        assertEquals(UserDashboardSummaryResponse.EMPTY, userService.readDashboardSummary());
     }
 
 }

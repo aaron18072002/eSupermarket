@@ -89,9 +89,10 @@ erDiagram
 ## 3. 🔗 Verified Source References
 
 * `database\migrations\user\V1__init_user_schema.sql` (lines 1–41) — DDL for `users`, `user_roles`, and `refresh_tokens`.
-* `database\migrations\user\V2__seed_admin_user.sql` (lines 1–39) — Seeded admin & customer users using `pgcrypto` `crypt(..., gen_salt('bf', 10))`.
+* `database\migrations\user\V2__seed_admin_user.sql` (lines 1–111) — Seeded admin, `Anh Nguyễn` primary customer, and test user accounts using `pgcrypto` `crypt(..., gen_salt('bf', 10))`.
 * `backend\user-service\src\main\resources\application.yaml` (lines 8–22) — `user_db` datasource (`:5436`) and `ddl-auto: update`.
 * `backend\user-service\src\main\java\com\coding\model\BaseEntity.java` (lines 12–31) — Shared `created_at` and `updated_at` timestamps.
 * `backend\user-service\src\main\java\com\coding\model\User.java` (lines 25–68) — `users` entity and eager `user_roles` mapping.
+* `backend\user-service\src\main\java\com\coding\repository\UserRepository.java` (lines 24–37) — `LEFT JOIN FETCH u.roles` query and single-pass `getUserDashboardSummary()` aggregation.
 * `backend\user-service\src\main\java\com\coding\model\UserStatus.java` (lines 3–7) — `ACTIVE`, `INACTIVE`, `LOCKED` enum values.
 * `backend\user-service\src\main\java\com\coding\model\RefreshToken.java` (lines 21–49) — `refresh_tokens` entity.

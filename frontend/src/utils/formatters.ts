@@ -1,3 +1,27 @@
+export const DEFAULT_PRODUCT_IMAGE = "/images/default-product.svg";
+
+/**
+ * Resolves a product image URL, normalizing legacy external placeholders to the default image.
+ */
+export const resolveProductImage = (imageUrls?: string[] | null): string => {
+  const sorted = [...(imageUrls || [])].sort((a, b) => a.localeCompare(b));
+  const candidate = sorted[0];
+  if (!candidate || candidate.includes("tgdd.vn")) {
+    return DEFAULT_PRODUCT_IMAGE;
+  }
+  return candidate;
+};
+
+/**
+ * Resolves the full list of product gallery images with a guaranteed default image fallback.
+ */
+export const resolveProductImages = (imageUrls?: string[] | null): string[] => {
+  const sorted = [...(imageUrls || [])]
+    .filter((url) => url && !url.includes("tgdd.vn"))
+    .sort((a, b) => a.localeCompare(b));
+  return sorted.length > 0 ? sorted : [DEFAULT_PRODUCT_IMAGE];
+};
+
 /**
  * Formats numeric price values into Vietnamese Dong currency strings.
  */

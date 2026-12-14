@@ -1,6 +1,6 @@
-# 🗄️ Database & Multi-Domain Migration Guide (Điện Máy Xanh Edition)
+# 🗄️ Database & Multi-Domain Migration Guide (eSupermarket Edition)
 
-This directory manages the local database infrastructure, Flyway migration scripts, and initialization tooling for all microservice domains across the **Điện Máy Xanh / eSupermarket** platform.
+This directory manages the local database infrastructure, Flyway migration scripts, and initialization tooling for all microservice domains across the **eSupermarket** platform.
 
 ---
 
@@ -13,17 +13,19 @@ database/
 ├── test-catalog-queries.sql    # DBeaver / psql verification queries (Master catalog, tree, spec chips)
 ├── README.md                   # This developer guide
 └── migrations/                 # Domain-partitioned Flyway migrations
-    ├── catalog/                # Catalog Domain (catalog_db) - Điện Máy Xanh retail data
+    ├── catalog/                # Catalog Domain (catalog_db) - Retail catalog seed data
     │   ├── V1__init_catalog_schema.sql    # DDL: Tables, constraints, and indexes
     │   ├── V2__seed_reference_data.sql    # Seed: Electronics Brands, Category Hierarchy, Badges
-    │   └── V3__seed_sample_products.sql   # Seed: 20 Flagship Products, Specs, Tags, Images (VND)
+    │   └── V3__seed_sample_products.sql   # Seed: 24 Flagship Products, Specs, Tags, Images (VND)
     ├── user/                   # User Domain (user_db)
     │   ├── V1__init_user_schema.sql       # DDL: Users, roles, refresh tokens
-    │   └── V2__seed_admin_user.sql        # Seed: Default admin and user accounts
-    ├── inventory/              # (Future) Inventory Domain (inventory_db)
-    │   └── ...
-    └── order/                  # (Future) Order Domain (order_db)
-        └── ...
+    │   └── V2__seed_admin_user.sql        # Seed: Admin, Anh Nguyễn customer & test users
+    ├── inventory/              # Inventory Domain (inventory_db)
+    │   ├── V1__init_inventory_schema.sql  # DDL: Inventories table & stock indexes
+    │   └── V2__seed_sample_inventories.sql# Seed: 21 warehouse records (3 catalog SKUs untracked)
+    └── order/                  # Order Domain (order_db)
+        ├── V1__init_order_schema.sql      # DDL: Orders, order_items & analytics indexes
+        └── V2__seed_sample_orders.sql     # Seed: 14 orders (all 6 statuses) & 23 line items
 ```
 
 ---
@@ -92,9 +94,9 @@ docker exec -i esupermarket-postgres-catalog-1 psql -U application -d catalog_db
 
 ---
 
-## 🛍️ Điện Máy Xanh Retail Domain Specifications
+## 🛍️ Retail Catalog Domain Specifications
 
-The catalog domain has been tailored to reflect the exact product hierarchy and visual attributes of **Điện Máy Xanh**:
+The catalog domain includes a structured Vietnamese consumer electronics and home appliance hierarchy for local study and dashboard testing:
 
 ### 1. Categories Hierarchy
 - **Tivi, Loa, Âm Thanh** (`Smart Tivi 4K`, `Loa Thanh & Dàn Karaoke`)
@@ -106,10 +108,10 @@ The catalog domain has been tailored to reflect the exact product hierarchy and 
 - **Điện Thoại, Laptop, Phụ Kiện** (`Điện Thoại Di Động`, `Laptop & Máy Tính Bảng`)
 
 ### 2. Major Brands
-- **Samsung**, **Sony**, **LG**, **Panasonic**, **Toshiba**, **Daikin**, **Casper**, **Sunhouse**, **Kangaroo**, **Philips**, **Apple**, **Xiaomi**, **Electrolux**, **Sharp**, **Sanaky**, **Asus**.
+- **Samsung**, **Sony**, **LG**, **Panasonic**, **Toshiba**, **Daikin**, **Casper**, **Sunhouse**, **Kangaroo**, **Philips**, **Apple**, **Xiaomi**, **Electrolux**, **Sharp**, **Sanaky**, **Asus**, **Aqua**.
 
 ### 3. Promotional Badges (Design System Tokens)
-- `Trả góp 0%`, `Giá rẻ quá`, `Bán chạy`, `Giảm sốc`, `Mới ra mắt`, `Tiết kiệm điện`, `Miễn phí lắp đặt`, `Tặng quà VIP`.
+- `Trả góp 0%`, `Giá rẻ quá`, `Bán chạy`, `Giảm sốc`, `Mới ra mắt`, `Tiết kiệm điện`, `Miễn phí lắp đặt`, `Tặng quà VIP`, `Giao nhanh 2H`, `Bảo hành 2 năm`.
 
 ### 4. Spec Attribute Chips
 - Crucial technical specifications per product (e.g., `55 inch`, `4K (Ultra HD)`, `Inverter`, `9.0 kg`, `1 HP`, `Rapid Air`) powering the retail spec chips on product cards and technical tables on the PDP.

@@ -1,11 +1,11 @@
 -- ==============================================================================
 -- V3__seed_sample_products.sql
--- Điện Máy Xanh Catalog Domain - Realistic Consumer Electronics & Appliances Seed Data
+-- eSupermarket Catalog Domain - Sample Retail Products Seed Data
 -- ==============================================================================
 
 SET client_encoding = 'UTF8';
 
--- 1. SEED SAMPLE PRODUCTS (20 Flagship Điện Máy Xanh Retail Products with VND Pricing)
+-- 1. SEED SAMPLE PRODUCTS (24 Retail Products with VND Pricing)
 INSERT INTO PRODUCTS (id, sku, barcode, name, price, package_size, unit_of_measure, category_id, brand_id, supplier_id, group_id, created_at, updated_at) VALUES
 -- Product 1: Smart Tivi Samsung Crystal UHD 4K 55 inch
 (
@@ -326,6 +326,70 @@ INSERT INTO PRODUCTS (id, sku, barcode, name, price, package_size, unit_of_measu
     NULL,
     CURRENT_TIMESTAMP,
     CURRENT_TIMESTAMP
+),
+-- Product 21: Máy lạnh Casper Inverter 1 HP GC-09IS35
+(
+    'd0000000-0000-0000-0000-000000000021',
+    'AC-CAS-09GC35',
+    '8938500100219',
+    'Máy lạnh Casper Inverter 1 HP GC-09IS35 Làm Lạnh Nhanh Turbo',
+    6290000.00,
+    1.000,
+    'HP',
+    'c0000000-0000-0000-0000-000000000041',
+    'b0000000-0000-0000-0000-000000000007',
+    'e0000000-0000-0000-0000-000000000007',
+    'f0000000-0000-0000-0000-000000000004',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP
+),
+-- Product 22: Tủ lạnh Sharp Inverter 224 lít SJ-X251E-SL
+(
+    'd0000000-0000-0000-0000-000000000022',
+    'REF-SHA-224X',
+    '8938500100226',
+    'Tủ lạnh Sharp Inverter 224 lít SJ-X251E-SL Khử Mùi Nano Ag+',
+    5490000.00,
+    224.000,
+    'Lít',
+    'c0000000-0000-0000-0000-000000000021',
+    'b0000000-0000-0000-0000-000000000014',
+    'e0000000-0000-0000-0000-000000000007',
+    'f0000000-0000-0000-0000-000000000001',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP
+),
+-- Product 23: Google Tivi Xiaomi A 43 inch Full HD
+(
+    'd0000000-0000-0000-0000-000000000023',
+    'TIV-XIA-43A2',
+    '8938500100233',
+    'Google Tivi Xiaomi A 43 inch L43M8-P2SEA Tràn Viền Kim Loại',
+    5990000.00,
+    43.000,
+    'Inch',
+    'c0000000-0000-0000-0000-000000000011',
+    'b0000000-0000-0000-0000-000000000012',
+    'e0000000-0000-0000-0000-000000000007',
+    'f0000000-0000-0000-0000-000000000002',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP
+),
+-- Product 24: Máy giặt Aqua 8.5 kg AQW-FR85GT.S
+(
+    'd0000000-0000-0000-0000-000000000024',
+    'WSH-AQU-85GT',
+    '8938500100240',
+    'Máy giặt Aqua 8.5 kg AQW-FR85GT.S Lồng Đứng Mâm Giặt Kháng Khuẩn',
+    4390000.00,
+    8.500,
+    'Kg',
+    'c0000000-0000-0000-0000-000000000032',
+    'b0000000-0000-0000-0000-000000000017',
+    'e0000000-0000-0000-0000-000000000007',
+    'f0000000-0000-0000-0000-000000000003',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP
 )
 ON CONFLICT (id) DO UPDATE SET
     sku = EXCLUDED.sku,
@@ -340,7 +404,7 @@ ON CONFLICT (id) DO UPDATE SET
     group_id = EXCLUDED.group_id,
     updated_at = CURRENT_TIMESTAMP;
 
--- 2. SEED PRODUCT_TAGS (Promotional Badges for Điện Máy Xanh Retail Showcase)
+-- 2. SEED PRODUCT_TAGS (Promotional Badges)
 INSERT INTO PRODUCT_TAGS (product_id, tag_id) VALUES
 -- Tivi Samsung (Trả góp 0%, Bán chạy, Giá rẻ quá)
 ('d0000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001'),
@@ -404,7 +468,21 @@ INSERT INTO PRODUCT_TAGS (product_id, tag_id) VALUES
 ('d0000000-0000-0000-0000-000000000019', '10000000-0000-0000-0000-000000000003'),
 -- Laptop Asus (Trả góp 0%, Giá rẻ quá)
 ('d0000000-0000-0000-0000-000000000020', '10000000-0000-0000-0000-000000000001'),
-('d0000000-0000-0000-0000-000000000020', '10000000-0000-0000-0000-000000000002')
+('d0000000-0000-0000-0000-000000000020', '10000000-0000-0000-0000-000000000002'),
+-- Máy lạnh Casper (Giá rẻ quá, Miễn phí lắp đặt, Bảo hành 2 năm)
+('d0000000-0000-0000-0000-000000000021', '10000000-0000-0000-0000-000000000002'),
+('d0000000-0000-0000-0000-000000000021', '10000000-0000-0000-0000-000000000007'),
+('d0000000-0000-0000-0000-000000000021', '10000000-0000-0000-0000-000000000010'),
+-- Tủ lạnh Sharp (Tiết kiệm điện, Giao nhanh 2H)
+('d0000000-0000-0000-0000-000000000022', '10000000-0000-0000-0000-000000000006'),
+('d0000000-0000-0000-0000-000000000022', '10000000-0000-0000-0000-000000000009'),
+-- Google Tivi Xiaomi (Giá rẻ quá, Giao nhanh 2H, Bảo hành 2 năm)
+('d0000000-0000-0000-0000-000000000023', '10000000-0000-0000-0000-000000000002'),
+('d0000000-0000-0000-0000-000000000023', '10000000-0000-0000-0000-000000000009'),
+('d0000000-0000-0000-0000-000000000023', '10000000-0000-0000-0000-000000000010'),
+-- Máy giặt Aqua (Giá rẻ quá, Giao nhanh 2H)
+('d0000000-0000-0000-0000-000000000024', '10000000-0000-0000-0000-000000000002'),
+('d0000000-0000-0000-0000-000000000024', '10000000-0000-0000-0000-000000000009')
 ON CONFLICT DO NOTHING;
 
 -- 3. SEED PRODUCT_ATTRIBUTES (Driving Spec Chips on Cards & PDP Specification Tables)
@@ -517,71 +595,56 @@ INSERT INTO PRODUCT_ATTRIBUTES (id, product_id, attr_key, attr_value, created_at
 ('a0000000-0000-0000-0000-000000000067', 'd0000000-0000-0000-0000-000000000020', 'Màn hình', '15.6 inch Full HD (1920 x 1080)', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('a0000000-0000-0000-0000-000000000068', 'd0000000-0000-0000-0000-000000000020', 'CPU', 'Intel Core i3-1215U (up to 4.4 GHz)', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('a0000000-0000-0000-0000-000000000069', 'd0000000-0000-0000-0000-000000000020', 'RAM / Ổ cứng', '8 GB DDR4 / 512 GB SSD NVMe', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-('a0000000-0000-0000-0000-000000000070', 'd0000000-0000-0000-0000-000000000020', 'Trọng lượng', '1.7 kg', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+('a0000000-0000-0000-0000-000000000070', 'd0000000-0000-0000-0000-000000000020', 'Trọng lượng', '1.7 kg', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+-- Product 21: Máy lạnh Casper 1 HP
+('a0000000-0000-0000-0000-000000000071', 'd0000000-0000-0000-0000-000000000021', 'Công suất làm lạnh', '1 HP - 9.000 BTU', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('a0000000-0000-0000-0000-000000000072', 'd0000000-0000-0000-0000-000000000021', 'Phạm vi làm mát', 'Dưới 15m²', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('a0000000-0000-0000-0000-000000000073', 'd0000000-0000-0000-0000-000000000021', 'Tiết kiệm điện', 'True Inverter', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+-- Product 22: Tủ lạnh Sharp 224 lít
+('a0000000-0000-0000-0000-000000000074', 'd0000000-0000-0000-0000-000000000022', 'Dung tích sử dụng', '224 lít', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('a0000000-0000-0000-0000-000000000075', 'd0000000-0000-0000-0000-000000000022', 'Tiết kiệm điện', 'J-Tech Inverter', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('a0000000-0000-0000-0000-000000000076', 'd0000000-0000-0000-0000-000000000022', 'Kháng khuẩn', 'Bộ lọc Nano Ag+ Cu', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+-- Product 23: Google Tivi Xiaomi 43 inch
+('a0000000-0000-0000-0000-000000000077', 'd0000000-0000-0000-0000-000000000023', 'Kích cỡ màn hình', '43 inch', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('a0000000-0000-0000-0000-000000000078', 'd0000000-0000-0000-0000-000000000023', 'Hệ điều hành', 'Google TV', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('a0000000-0000-0000-0000-000000000079', 'd0000000-0000-0000-0000-000000000023', 'Công nghệ âm thanh', 'Dolby Audio, DTS-X', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+-- Product 24: Máy giặt Aqua 8.5 kg
+('a0000000-0000-0000-0000-000000000080', 'd0000000-0000-0000-0000-000000000024', 'Khối lượng giặt', '8.5 kg', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('a0000000-0000-0000-0000-000000000081', 'd0000000-0000-0000-0000-000000000024', 'Kiểu máy', 'Cửa trên (Lồng đứng)', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('a0000000-0000-0000-0000-000000000082', 'd0000000-0000-0000-0000-000000000024', 'Mâm giặt', 'Mâm giặt ABT kháng khuẩn', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 ON CONFLICT (id) DO UPDATE SET
     attr_key = EXCLUDED.attr_key,
     attr_value = EXCLUDED.attr_value,
     updated_at = CURRENT_TIMESTAMP;
 
--- 4. SEED PRODUCT_IMAGES (High-Resolution Điện Máy Xanh Product Photography)
+-- 4. SEED PRODUCT_IMAGES (Unified Local Default Image for Learning & Offline Dev)
 INSERT INTO PRODUCT_IMAGES (product_id, image_url) VALUES
--- Product 1: Tivi Samsung
-('d0000000-0000-0000-0000-000000000001', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1942/322686/smart-tivi-samsung-4k-55-inch-ua55du8000-1-638696219955356962.jpg'),
-('d0000000-0000-0000-0000-000000000001', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1942/322686/smart-tivi-samsung-4k-55-inch-ua55du8000-2-638696219968575567.jpg'),
--- Product 2: Tivi Sony
-('d0000000-0000-0000-0000-000000000002', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1942/308367/google-tivi-sony-4k-65-inch-kd-65x77l-1-638685756071408615.jpg'),
-('d0000000-0000-0000-0000-000000000002', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1942/308367/google-tivi-sony-4k-65-inch-kd-65x77l-2-638685756080921683.jpg'),
--- Product 3: Tivi LG OLED
-('d0000000-0000-0000-0000-000000000003', 'https://cdn.tgdd.vn/Products/Images/1942/306576/smart-tivi-oled-lg-4k-55-inch-55c3psa-1.jpg'),
-('d0000000-0000-0000-0000-000000000003', 'https://cdn.tgdd.vn/Products/Images/1942/306576/smart-tivi-oled-lg-4k-55-inch-55c3psa-2.jpg'),
--- Product 4: Soundbar Samsung
-('d0000000-0000-0000-0000-000000000004', 'https://cdn.tgdd.vn/Products/Images/2162/304783/loa-thanh-samsung-hw-c450-xv-1.jpg'),
-('d0000000-0000-0000-0000-000000000004', 'https://cdn.tgdd.vn/Products/Images/2162/304783/loa-thanh-samsung-hw-c450-xv-2.jpg'),
--- Product 5: Tủ lạnh Panasonic
-('d0000000-0000-0000-0000-000000000005', 'https://cdn.tgdd.vn/Products/Images/1943/218842/panasonic-nr-bc360wkvn-2-1-org.jpg'),
-('d0000000-0000-0000-0000-000000000005', 'https://cdn.tgdd.vn/Products/Images/1943/218842/panasonic-nr-bc360wkvn-4-org.jpg'),
--- Product 6: Tủ lạnh Samsung Side By Side
-('d0000000-0000-0000-0000-000000000006', 'https://cdn.tgdd.vn/Products/Images/1943/201135/samsung-rs62r5001m9-sv-250724-085355-600x600.jpg'),
--- Product 7: Tủ đông Sanaky
-('d0000000-0000-0000-0000-000000000007', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/166/341823/tu-dong-sanaky-305-lit-vh-4099a2kd-1-638911276002925874.jpg'),
-('d0000000-0000-0000-0000-000000000007', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/166/341823/tu-dong-sanaky-305-lit-vh-4099a2kd-2-638911276009963059.jpg'),
--- Product 8: Máy giặt LG
-('d0000000-0000-0000-0000-000000000008', 'https://cdn.tgdd.vn/Products/Images/1944/227125/may-giat-lg-fv1409s4w-1-2-org.jpg'),
-('d0000000-0000-0000-0000-000000000008', 'https://cdn.tgdd.vn/Products/Images/1944/227125/may-giat-lg-fv1409s4w-2-2-org.jpg'),
--- Product 9: Máy giặt Toshiba
-('d0000000-0000-0000-0000-000000000009', 'https://cdn.tgdd.vn/Products/Images/1944/74103/may-giat-toshiba-aw-f920lv-wb-1-16.jpg'),
-('d0000000-0000-0000-0000-000000000009', 'https://cdn.tgdd.vn/Products/Images/1944/74103/may-giat-toshiba-aw-f920lv-wb-2-9.jpg'),
--- Product 10: Máy sấy Electrolux
-('d0000000-0000-0000-0000-000000000010', 'https://cdn.tgdd.vn/Products/Images/2202/272144/may-say-thong-hoi-electrolux-85-kg-edv854j3wb-1.-1-600x600.jpg'),
-('d0000000-0000-0000-0000-000000000010', 'https://cdn.tgdd.vn/Products/Images/2202/272144/may-say-thong-hoi-electrolux-85-kg-edv854j3wb-2-3.jpg'),
--- Product 11: Máy lạnh Daikin
-('d0000000-0000-0000-0000-000000000011', 'https://cdn.tgdd.vn/Products/Images/2002/303863/may-lanh-daikin-inverter-1-hp-atkf25xvmv1.jpg'),
-('d0000000-0000-0000-0000-000000000011', 'https://cdn.tgdd.vn/Products/Images/2002/303863/may-lanh-daikin-inverter-1-hp-atkf25xvmv2.jpg'),
--- Product 12: Máy lạnh Panasonic
-('d0000000-0000-0000-0000-000000000012', 'https://cdn.tgdd.vn/Products/Images/2002/321383/panasonic-inverter-1-5-hp-cu-cs-pu12akh-81.jpg'),
-('d0000000-0000-0000-0000-000000000012', 'https://cdn.tgdd.vn/Products/Images/2002/321383/panasonic-inverter-1-5-hp-cu-cs-pu12akh-82.jpg'),
--- Product 13: Nồi cơm điện Sunhouse
-('d0000000-0000-0000-0000-000000000013', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1922/368544/noi-com-dien-tu-sunhouse-18-lit-shd8909b-0-639180796669011786-600x600.jpg'),
-('d0000000-0000-0000-0000-000000000013', 'https://cdnv2.tgdd.vn/mwg-static/dmx/Products/Images/1922/368544/noi-com-dien-tu-sunhouse-18-lit-shd8909b-02-639210867624579327.jpg'),
--- Product 14: Nồi chiên không dầu Philips
-('d0000000-0000-0000-0000-000000000014', 'https://cdn.tgdd.vn/Products/Images/9418/231967/philips-hd9200-90-24-lit-1-1-org.jpg'),
-('d0000000-0000-0000-0000-000000000014', 'https://cdn.tgdd.vn/Products/Images/9418/231967/philips-hd9200-90-24-lit-2-org.jpg'),
--- Product 15: Bếp từ Kangaroo
-('d0000000-0000-0000-0000-000000000015', 'https://cdn.tgdd.vn/Products/Images/1982/148509/bep-tu-kangaroo-kg498n-0-org.jpg'),
-('d0000000-0000-0000-0000-000000000015', 'https://cdn.tgdd.vn/Products/Images/1982/148509/bep-tu-kangaroo-kg498n-1-1-org.jpg'),
--- Product 16: Bình đun Philips
-('d0000000-0000-0000-0000-000000000016', 'https://cdn.tgdd.vn/Products/Images/1989/65224/philips-hd9306-org-01.jpg'),
-('d0000000-0000-0000-0000-000000000016', 'https://cdn.tgdd.vn/Products/Images/1989/65224/philips-hd9306-org-02.jpg'),
--- Product 17: Máy lọc nước Kangaroo
-('d0000000-0000-0000-0000-000000000017', 'https://cdn.tgdd.vn/Products/Images/3385/193282/kangaroo-kg10a3-1.jpg'),
-('d0000000-0000-0000-0000-000000000017', 'https://cdn.tgdd.vn/Products/Images/3385/193282/kangaroo-kg10a3-2.jpg'),
--- Product 18: Quạt điều hòa Sunhouse
-('d0000000-0000-0000-0000-000000000018', 'https://cdn.tgdd.vn/Products/Images/7498/199117/sunhouse-shd7727-kg-1-org.jpg'),
-('d0000000-0000-0000-0000-000000000018', 'https://cdn.tgdd.vn/Products/Images/7498/199117/sunhouse-shd7727-kg-2-org.jpg'),
--- Product 19: iPhone 15 Pro
-('d0000000-0000-0000-0000-000000000019', 'https://cdn.tgdd.vn/Products/Images/42/299033/iphone-15-pro-titan-tu-nhien-1.jpg'),
-('d0000000-0000-0000-0000-000000000019', 'https://cdn.tgdd.vn/Products/Images/42/299033/iphone-15-pro-titan-tu-nhien-2.jpg'),
--- Product 20: Laptop Asus Vivobook
-('d0000000-0000-0000-0000-000000000020', 'https://cdn.tgdd.vn/Products/Images/44/312414/asus-vivobook-15-x1504za-i3-nj102w-hinh-2.jpg'),
-('d0000000-0000-0000-0000-000000000020', 'https://cdn.tgdd.vn/Products/Images/44/312414/asus-vivobook-15-x1504za-i3-nj102w-hinh-4.jpg')
+('d0000000-0000-0000-0000-000000000001', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000002', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000003', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000004', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000005', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000006', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000007', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000008', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000009', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000010', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000011', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000012', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000013', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000014', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000015', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000016', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000017', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000018', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000019', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000020', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000021', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000022', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000023', '/images/default-product.svg'),
+('d0000000-0000-0000-0000-000000000024', '/images/default-product.svg')
 ON CONFLICT DO NOTHING;

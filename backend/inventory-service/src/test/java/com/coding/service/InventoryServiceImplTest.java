@@ -124,6 +124,10 @@ class InventoryServiceImplTest {
         assertEquals(40L, summary.inStockCount());
         assertEquals(8L, summary.lowStockCount());
         assertEquals(2L, summary.outOfStockCount());
+
+        when(inventoryRepository.getStockSummary()).thenReturn(null);
+        var emptySummary = inventoryService.readDashboardSummary();
+        assertEquals(0L, emptySummary.totalTrackedItems());
     }
 
     @Test
